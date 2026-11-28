@@ -1,120 +1,245 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $package->title }} — Bali Bali Go Trip</title>
+    <title>{{ $package->title }} — {{ $setting->site_name ?? 'Bali Bali Go Trip' }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased flex flex-col min-h-screen">
 
-    <!-- NAVBAR -->
-    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/70">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-20">
-                <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-                    <span class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center font-extrabold text-xl shadow-sm">B</span>
-                    <div>
-                        <span class="font-extrabold text-lg tracking-tight text-slate-900 block leading-none">Bali Bali Go Trip</span>
-                        <span class="text-[11px] font-medium text-teal-600 tracking-wider uppercase">Tour & Travel</span>
-                    </div>
-                </a>
-
-                <div class="flex items-center gap-3">
-                    <a href="{{ route('packages.index') }}" class="px-4 py-2 rounded-full text-xs font-semibold text-slate-700 border border-slate-300 hover:bg-slate-100 transition">
-                        &larr; Semua Paket
-                    </a>
-                </div>
-            </div>
-        </div>
-    </header>
+    @include('partials.navbar')
 
     @php
         $mainImage = $package->image 
             ? (Str::startsWith($package->image, ['http://', 'https://']) ? $package->image : asset('storage/' . $package->image))
             : 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1200&q=80';
+        $destText = $package->custom_destinations ?? ($package->destination->name ?? null);
+        $stopsList = is_array($package->destination_stops) ? $package->destination_stops : [];
+
+        $galleryItems = [];
+        foreach ($stopsList as $idx => $stop) {
+            if (!empty($stop['image'])) {
+                $customDesc = trim($stop['description'] ?? '');
+                $galleryItems[] = [
+                    'image' => asset('storage/' . $stop['image']),
+                    'title' => $stop['name'],
+                    'desc'  => $customDesc !== '' ? $customDesc : ('Destination stop #' . ($idx + 1) . ' included in ' . $package->title . '.'),
+                ];
+            }
+        }
+        if (empty($galleryItems) && is_array($package->extra_images)) {
+            foreach ($package->extra_images as $idx => $extra) {
+                $customDesc = trim($stopsList[$idx]['description'] ?? '');
+                $galleryItems[] = [
+                    'image' => asset('storage/' . $extra),
+                    'title' => $stopsList[$idx]['name'] ?? ($package->title . ' — Highlight #' . ($idx + 1)),
+                    'desc'  => $customDesc !== '' ? $customDesc : ('Featured destination highlight included in ' . $package->title . '.'),
+                ];
+            }
+        }
     @endphp
 
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <!-- BREADCRUMB & JUDUL -->
+        <!-- BREADCRUMB & TITLE -->
         <div class="mb-6">
-            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500 mb-3">
-                <a href="{{ route('home') }}" class="hover:text-teal-600">Beranda</a>
-                <span>/</span>
-                <a href="{{ route('packages.index') }}" class="hover:text-teal-600">Paket Tour</a>
-                <span>/</span>
-                <span class="text-slate-800">{{ $package->title }}</span>
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500">
+                    <a href="{{ route('home') }}" class="hover:text-teal-600">Home</a>
+                    <span>/</span>
+                    <a href="{{ route('packages.index') }}" class="hover:text-teal-600">Tour Packages</a>
+                    <span>/</span>
+                    <span class="text-slate-800">{{ $package->title }}</span>
+                </div>
+
+                <a href="{{ route('packages.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-700 border border-slate-300 bg-white hover:bg-slate-100 transition">
+                    &larr; All Packages
+                </a>
             </div>
 
             <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-4">
                 {{ $package->title }}
             </h1>
 
-            <div class="flex flex-wrap items-center gap-4 text-sm text-slate-600">
-                @if($package->destination)
+            <div class="flex flex-wrap items-center gap-3 text-sm text-slate-600">
+                @if($destText)
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-700 font-semibold text-xs border border-teal-200">
-                        📍 {{ $package->destination->name }}
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+                        {{ $destText }}
                     </span>
                 @endif
                 @if($package->duration)
-                    <span class="inline-flex items-center gap-1.5 font-medium">
-                        ⏱ {{ $package->duration }}
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold text-xs">
+                        <svg class="w-3.5 h-3.5 text-teal-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        {{ $package->duration }}
                     </span>
                 @endif
-                @if($package->rating)
-                    <span class="inline-flex items-center gap-1 font-semibold text-slate-800">
-                        ⭐ {{ $package->rating }}
-                        <span class="text-slate-500 font-normal">({{ $package->total_reviews ?? 0 }} reviews)</span>
+                @if($package->category)
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold text-xs">
+                        <svg class="w-3.5 h-3.5 text-teal-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/></svg>
+                        {{ $package->category }}
                     </span>
                 @endif
             </div>
         </div>
 
-        <!-- LAYOUT 2 KOLOM -->
+        <!-- 2-COLUMN LAYOUT -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
             
-            <!-- KOLOM KIRI -->
+            <!-- LEFT COLUMN -->
             <div class="lg:col-span-2 space-y-8">
-                <div class="rounded-2xl overflow-hidden bg-slate-200 shadow-sm aspect-[16/9]">
-                    <img src="{{ $mainImage }}" alt="{{ $package->title }}" class="w-full h-full object-cover">
-                </div>
+                <!-- Main Cover Photo (Clickable to View Fullscreen) -->
+                <button type="button"
+                        data-img="{{ $mainImage }}"
+                        data-title="{{ $package->title }}"
+                        data-desc="{{ Str::limit(strip_tags($package->description), 220) }}"
+                        onclick="openPhotoModal(this)"
+                        class="group relative w-full rounded-2xl overflow-hidden bg-slate-200 shadow-sm aspect-[16/9] block text-left focus:outline-none cursor-zoom-in">
+                    <img src="{{ $mainImage }}" alt="{{ $package->title }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition flex items-end justify-end p-5">
+                        <span class="text-xs font-bold text-white bg-slate-900/75 px-3.5 py-1.5 rounded-full backdrop-blur-xs">
+                            Click to view full photo
+                        </span>
+                    </div>
+                </button>
 
-                <!-- Deskripsi -->
+                <!-- Destinations Covered & Unified Map -->
+                @if(count($stopsList) > 0)
+                    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm space-y-5">
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900 inline-flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+                            </span>
+                            Destinations Covered
+                        </h2>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            @foreach($stopsList as $index => $stop)
+                                <div class="p-3.5 rounded-xl bg-teal-50/60 border border-teal-100 flex items-center justify-between gap-3">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                                            {{ $index + 1 }}
+                                        </span>
+                                        <span class="text-sm font-bold text-slate-800">{{ $stop['name'] }}</span>
+                                    </div>
+                                    <a href="https://www.google.com/maps?q={{ $stop['lat'] }},{{ $stop['lng'] }}" target="_blank"
+                                       class="inline-flex items-center gap-1 text-[11px] font-bold text-teal-700 hover:underline shrink-0">
+                                        Google Maps
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"/></svg>
+                                    </a>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        <div id="packageStopsMap" class="w-full h-56 sm:h-64 rounded-2xl border border-slate-200 z-10"></div>
+                    </div>
+
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            const stops = @json($stopsList);
+                            if (stops.length > 0) {
+                                const map = L.map('packageStopsMap', { scrollWheelZoom: false }).setView([stops[0].lat, stops[0].lng], 11);
+                                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                                    attribution: '&copy; OpenStreetMap'
+                                }).addTo(map);
+
+                                const bounds = [];
+                                stops.forEach((stop, i) => {
+                                    const lat = parseFloat(stop.lat);
+                                    const lng = parseFloat(stop.lng);
+                                    if (!isNaN(lat) && !isNaN(lng)) {
+                                        L.marker([lat, lng]).addTo(map)
+                                         .bindPopup(`<b>${i + 1}. ${stop.name}</b><br><a href="https://www.google.com/maps?q=${lat},${lng}" target="_blank">Open in Google Maps</a>`);
+                                        bounds.push([lat, lng]);
+                                    }
+                                });
+
+                                if (bounds.length > 1) {
+                                    map.fitBounds(bounds, { padding: [35, 35] });
+                                }
+                            }
+                        });
+                    </script>
+                @elseif(!empty($package->custom_destinations))
+                    <div class="bg-teal-50/70 rounded-2xl p-5 border border-teal-100">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700 block">Destinations Covered</span>
+                        <p class="text-sm sm:text-base font-bold text-slate-900 mt-1">{{ $package->custom_destinations }}</p>
+                    </div>
+                @endif
+
+                <!-- Tour Description -->
                 <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
-                    <h2 class="text-xl font-bold text-slate-900 mb-4">Deskripsi Perjalanan</h2>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-4">Tour Description & Itinerary</h2>
                     <div class="text-slate-600 text-sm sm:text-base leading-relaxed whitespace-pre-line">
                         {{ $package->description }}
                     </div>
                 </div>
 
-                <!-- Gallery Foto Paket -->
-                @if($package->images && $package->images->count() > 0)
+                <!-- Destination Photo Gallery -->
+                @if(count($galleryItems) > 0 || ($package->images && $package->images->count() > 0))
                     <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
-                        <h2 class="text-xl font-bold text-slate-900 mb-4">Galeri Destinasi</h2>
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Destination Gallery</h2>
+                            <span class="text-xs text-slate-400">Click photo to view details</span>
+                        </div>
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                            @foreach($package->images as $image)
-                                <div class="aspect-[4/3] rounded-xl overflow-hidden bg-slate-100">
-                                    <img src="{{ asset('storage/' . $image->image) }}" alt="Gallery {{ $package->title }}" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-                                </div>
+                            @foreach($galleryItems as $item)
+                                <button type="button"
+                                        data-img="{{ $item['image'] }}"
+                                        data-title="{{ $item['title'] }}"
+                                        data-desc="{{ $item['desc'] }}"
+                                        onclick="openPhotoModal(this)"
+                                        class="group relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 text-left focus:outline-none cursor-zoom-in">
+                                    <img src="{{ $item['image'] }}" alt="{{ $item['title'] }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent opacity-90 flex flex-col justify-end p-3">
+                                        <span class="text-xs font-bold text-white line-clamp-1">{{ $item['title'] }}</span>
+                                        <span class="text-[10px] text-teal-300 font-medium">Tap to view &rarr;</span>
+                                    </div>
+                                </button>
                             @endforeach
+
+                            @if($package->images)
+                                @foreach($package->images as $idx => $image)
+                                    @php
+                                        $spotTitle = $package->title . ' — Gallery #' . ($idx + 1);
+                                        $spotDesc  = 'Scenic destination view during your private ' . $package->title . ' experience.';
+                                    @endphp
+                                    <button type="button"
+                                            data-img="{{ asset('storage/' . $image->image) }}"
+                                            data-title="{{ $spotTitle }}"
+                                            data-desc="{{ $spotDesc }}"
+                                            onclick="openPhotoModal(this)"
+                                            class="group relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 text-left focus:outline-none cursor-zoom-in">
+                                        <img src="{{ asset('storage/' . $image->image) }}" alt="{{ $spotTitle }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent opacity-90 flex flex-col justify-end p-3">
+                                            <span class="text-xs font-bold text-white line-clamp-1">{{ $spotTitle }}</span>
+                                            <span class="text-[10px] text-teal-300 font-medium">Tap to view &rarr;</span>
+                                        </div>
+                                    </button>
+                                @endforeach
+                            @endif
                         </div>
                     </div>
                 @endif
 
-                <!-- Fasilitas -->
+                <!-- Included Facilities -->
                 @if($package->facilities && $package->facilities->count() > 0)
                     <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
-                        <h2 class="text-xl font-bold text-slate-900 mb-4">Fasilitas Termasuk</h2>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-4">Included Facilities</h2>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             @foreach($package->facilities as $facility)
                                 <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
-                                    <span class="w-6 h-6 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center text-xs font-bold shrink-0">✓</span>
+                                    <span class="w-6 h-6 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                                    </span>
                                     <span class="text-sm font-medium text-slate-700">{{ $facility->facility }}</span>
                                 </div>
                             @endforeach
@@ -122,10 +247,10 @@
                     </div>
                 @endif
 
-                <!-- Itinerary -->
+                <!-- Structured Itinerary -->
                 @if($package->itineraries && $package->itineraries->count() > 0)
                     <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
-                        <h2 class="text-xl font-bold text-slate-900 mb-6">Rencana Perjalanan (Itinerary)</h2>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-6">Tour Schedule</h2>
                         <div class="relative border-l-2 border-teal-500 ml-3 space-y-6">
                             @foreach($package->itineraries as $item)
                                 <div class="relative pl-6">
@@ -143,28 +268,24 @@
                 @endif
             </div>
 
-            <!-- KOLOM KANAN: SIDEBAR BOOKING -->
+            <!-- RIGHT COLUMN: BOOKING SIDEBAR -->
             <div class="lg:sticky lg:top-28 bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-lg">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Harga Paket Mulai Dari</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Starting From</span>
                 <div class="flex items-baseline gap-1.5 mt-1 mb-6 pb-6 border-b border-slate-100">
                     <span class="text-3xl font-extrabold text-teal-600">
-                        Rp {{ number_format($package->price, 0, ',', '.') }}
+                        IDR {{ number_format($package->price, 0, ',', '.') }}
                     </span>
-                    <span class="text-xs text-slate-500 font-medium">/ orang</span>
+                    <span class="text-xs text-slate-500 font-medium">/ person</span>
                 </div>
 
                 <ul class="space-y-3 text-sm text-slate-600 mb-6">
-                    <li class="flex items-center justify-between">
-                        <span>Destinasi</span>
-                        <span class="font-semibold text-slate-900">{{ $package->destination->name ?? 'Bali' }}</span>
+                    <li class="flex items-start justify-between gap-4">
+                        <span class="shrink-0">Destinations</span>
+                        <span class="font-semibold text-slate-900 text-right">{{ $destText ?? 'Bali' }}</span>
                     </li>
                     <li class="flex items-center justify-between">
-                        <span>Durasi</span>
+                        <span>Duration</span>
                         <span class="font-semibold text-slate-900">{{ $package->duration ?? '-' }}</span>
-                    </li>
-                    <li class="flex items-center justify-between">
-                        <span>Konfirmasi</span>
-                        <span class="font-semibold text-teal-600">Instan & Mudah</span>
                     </li>
                 </ul>
 
@@ -174,17 +295,57 @@
                 </a>
 
                 <p class="text-[11px] text-center text-slate-400 mt-4">
-                    Bebas biaya pembatalan hingga 24 jam sebelum jadwal keberangkatan.
+                    Free cancellation up to 24 hours before departure.
                 </p>
             </div>
 
         </div>
     </main>
 
+    <!-- LIGHTBOX MODAL FOR DESTINATION GALLERY & COVER -->
+    <div id="photoLightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200 relative">
+            <button type="button" onclick="closePhotoModal()" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white flex items-center justify-center transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+            <div class="bg-slate-900 max-h-[65vh] overflow-hidden flex items-center justify-center">
+                <img id="lightboxImg" src="" alt="Preview" class="w-full h-full object-contain max-h-[65vh]">
+            </div>
+            <div class="p-6">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-teal-600">Tour Destination Highlight</span>
+                <h3 id="lightboxTitle" class="text-xl font-extrabold text-slate-900 mt-1">Destination Title</h3>
+                <p id="lightboxDesc" class="text-sm text-slate-600 mt-1.5 leading-relaxed whitespace-pre-line">Description</p>
+            </div>
+        </div>
+    </div>
+
     <!-- FOOTER -->
     <footer class="bg-slate-950 text-slate-400 py-8 border-t border-slate-800 text-center text-xs mt-12">
-        &copy; {{ date('Y') }} Bali Bali Go Trip. All rights reserved.
+        &copy; {{ date('Y') }} {{ $setting->site_name ?? 'Bali Bali Go Trip' }}. All rights reserved.
     </footer>
+
+    <script>
+        function openPhotoModal(btn) {
+            document.getElementById('lightboxImg').src = btn.getAttribute('data-img');
+            document.getElementById('lightboxTitle').innerText = btn.getAttribute('data-title');
+            document.getElementById('lightboxDesc').innerText = btn.getAttribute('data-desc');
+            const modal = document.getElementById('photoLightbox');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePhotoModal() {
+            const modal = document.getElementById('photoLightbox');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('photoLightbox').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closePhotoModal();
+            }
+        });
+    </script>
 
 </body>
 </html>

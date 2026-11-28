@@ -12,9 +12,12 @@ class TourPackage extends Model
         'title',
         'slug',
         'destination_id',
+        'custom_destinations',
+        'destination_stops',
         'duration',
         'price',
         'image',
+        'extra_images',
         'description',
         'rating',
         'total_reviews',
@@ -24,41 +27,31 @@ class TourPackage extends Model
         'is_active',
     ];
 
-    /**
-     * Paket tour dimiliki oleh satu destinasi.
-     */
+    protected $casts = [
+        'extra_images'      => 'array',
+        'destination_stops' => 'array',
+    ];
+
     public function destination(): BelongsTo
     {
         return $this->belongsTo(Destination::class);
     }
 
-    /**
-     * Paket tour memiliki banyak gambar.
-     */
     public function images(): HasMany
     {
         return $this->hasMany(PackageImage::class);
     }
 
-    /**
-     * Paket tour memiliki banyak itinerary.
-     */
     public function itineraries(): HasMany
     {
         return $this->hasMany(PackageItinerary::class);
     }
 
-    /**
-     * Paket tour memiliki banyak fasilitas.
-     */
     public function facilities(): HasMany
     {
         return $this->hasMany(PackageFacility::class);
     }
 
-    /**
-     * Paket tour memiliki banyak booking.
-     */
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);

@@ -10,7 +10,7 @@ class BookingController extends Controller
 {
     public function index()
     {
-        $bookings = Booking::with('tourPackage')->latest()->get();
+        $bookings = Booking::with(['tourPackage', 'airportTransfer'])->latest()->get();
         return view('admin.bookings.index', compact('bookings'));
     }
 

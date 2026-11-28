@@ -4,56 +4,198 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\TourPackage;
+use App\Models\Setting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class BookingController extends Controller
 {
-    /**
-     * Menampilkan form booking.
-     */
     public function create($slug)
     {
-        $package = TourPackage::where('slug', $slug)
-            ->where('is_active', true)
-            ->firstOrFail();
-
-        return view('booking.create', compact('package'));
+        $package = TourPackage::where('slug', $slug)->where('is_active', true)->firstOrFail();
+        $setting = Setting::first();
+        return view('booking.create', compact('package', 'setting'));
     }
 
-    /**
-     * Menyimpan data booking.
-     */
+    private function sendAdminEmailNotification(?Setting $setting, string $subject, string $bodyText): void
+    {
+        // Kumpulkan semua alamat email tujuan (dari Settings Admin & .env)
+        $recipients = array_filter(array_unique([
+            $setting->email ?? null,
+            config('mail.username'),
+            config('mail.from.address') !== 'hello@example.com' ? config('mail.from.address') : null,
+        ]));
+
+        if (empty($recipients)) {
+            return;
+        }
+
+        try {
+            Mail::raw($bodyText, function ($message) use ($recipients, $subject) {
+                $message->to($recipients)->subject($subject);
+            });
+        } catch (\Throwable $e) {
+            Log::error('Gagal mengirim email notifikasi booking: ' . $e->getMessage());
+        }
+    }
+
     public function store(Request $request, $slug)
     {
-        $package = TourPackage::where('slug', $slug)
-            ->where('is_active', true)
-            ->firstOrFail();
+        $package = TourPackage::where('slug', $slug)->where('is_active', true)->firstOrFail();
 
         $request->validate([
-            'name' => 'required|string|max:255',
-            'phone' => 'required|string|max:20',
-            'email' => 'nullable|email',
-            'country' => 'nullable|string|max:100',
-            'tour_date' => 'required|date',
-            'participants' => 'required|integer|min:1',
+            'name'            => 'required|string|max:255',
+            'phone'           => 'required|string|max:20',
+            'email'           => 'nullable|email',
+            'country'         => 'nullable|string|max:100',
+            'tour_date'       => 'required|date',
+            'participants'    => 'required|integer|min:1',
             'special_request' => 'nullable|string',
         ]);
 
-        Booking::create([
+        $totalPrice = $package->price * $request->participants;
+
+        $booking = Booking::create([
             'tour_package_id' => $package->id,
-            'name' => $request->name,
-            'phone' => $request->phone,
-            'email' => $request->email,
-            'country' => $request->country,
-            'tour_date' => $request->tour_date,
-            'participants' => $request->participants,
+            'name'            => $request->name,
+            'phone'           => $request->phone,
+            'email'           => $request->email,
+            'country'         => $request->country,
+            'tour_date'       => $request->tour_date,
+            'participants'    => $request->participants,
             'special_request' => $request->special_request,
-            'total_price' => $package->price * $request->participants,
-            'status' => 'Pending',
+            'total_price'     => $totalPrice,
+            'status'          => 'Pending',
         ]);
 
-        return redirect()
-            ->route('packages.detail', $package->slug)
-            ->with('success', 'Booking berhasil dikirim.');
+        $setting  = Setting::first();
+        $siteName = $setting->site_name ?? 'Bali Bali Go Trip';
+
+        $emailBody = "New Tour Package Booking (#{$booking->id}) on {$siteName}\n\n"
+                   . "Package: {$package->title}\n"
+                   . "Guest Name: {$request->name}\n"
+                   . "WhatsApp: {$request->phone}\n"
+                   . "Country: " . ($request->country ?? '-') . "\n"
+                   . "Tour Date: {$request->tour_date}\n"
+                   . "Participants: {$request->participants} person(s)\n"
+                   . "Total Price: IDR " . number_format($totalPrice, 0, ',', '.') . "\n"
+                   . "Special Request: " . ($request->special_request ?? '-');
+
+        $this->sendAdminEmailNotification($setting, "[New Booking #{$booking->id}] {$package->title}", $emailBody);
+
+        $waNumber = preg_replace('/[^0-9]/', '', $setting->whatsapp ?? '6281234567890');
+        if (str_starts_with($waNumber, '0')) {
+            $waNumber = '62' . substr($waNumber, 1);
+        }
+
+        $message = "Hello *{$siteName}*! I just booked a tour package on your website:\n\n"
+                 . "• *Booking ID:* #{$booking->id}\n"
+                 . "• *Package:* {$package->title}\n"
+                 . "• *Name:* {$request->name}\n"
+                 . "• *Tour Date:* {$request->tour_date}\n"
+                 . "• *Participants:* {$request->participants} person(s)\n"
+                 . "• *Total Price:* IDR " . number_format($totalPrice, 0, ',', '.') . "\n"
+                 . ($request->special_request ? "• *Special Request:* {$request->special_request}\n" : "")
+                 . "\nPlease confirm my reservation. Thank you!";
+
+        return redirect()->away("https://wa.me/{$waNumber}?text=" . urlencode($message));
+    }
+
+    public function storeTransfer(Request $request, $id)
+    {
+        $transfer = \App\Models\AirportTransfer::findOrFail($id);
+
+        $request->validate([
+            'name'         => 'required|string|max:255',
+            'phone'        => 'required|string|max:25',
+            'tour_date'    => 'required|date',
+            'participants' => 'required|integer|min:1|max:' . $transfer->max_passengers,
+        ]);
+
+        $booking = Booking::create([
+            'airport_transfer_id' => $transfer->id,
+            'name'                => $request->name,
+            'phone'               => $request->phone,
+            'tour_date'           => $request->tour_date,
+            'participants'        => $request->participants,
+            'total_price'         => $transfer->price,
+            'status'              => 'Pending',
+        ]);
+
+        $setting  = Setting::first();
+        $siteName = $setting->site_name ?? 'Bali Bali Go Trip';
+
+        $emailBody = "New Airport Transfer Booking (#{$booking->id}) on {$siteName}\n\n"
+                   . "Route: {$transfer->origin_area} -> {$transfer->area}\n"
+                   . "Guest Name: {$request->name}\n"
+                   . "WhatsApp: {$request->phone}\n"
+                   . "Pickup Date: {$request->tour_date}\n"
+                   . "Passengers: {$request->participants} / Max {$transfer->max_passengers} person(s)\n"
+                   . "Fixed Rate (One-Way Vehicle): IDR " . number_format($transfer->price, 0, ',', '.');
+
+        $this->sendAdminEmailNotification($setting, "[New Transfer #{$booking->id}] {$transfer->origin_area} to {$transfer->area}", $emailBody);
+
+        $waNumber = preg_replace('/[^0-9]/', '', $setting->whatsapp ?? '6281234567890');
+        if (str_starts_with($waNumber, '0')) {
+            $waNumber = '62' . substr($waNumber, 1);
+        }
+
+        $message = "Hello *{$siteName}*! I just booked an Airport Transfer:\n\n"
+                 . "• *Booking ID:* #{$booking->id}\n"
+                 . "• *Route:* {$transfer->origin_area} → {$transfer->area}\n"
+                 . "• *Name:* {$request->name}\n"
+                 . "• *Pickup Date:* {$request->tour_date}\n"
+                 . "• *Passengers:* {$request->participants} person(s) (Max {$transfer->max_passengers})\n"
+                 . "• *Total Fixed Rate (1x Trip):* IDR " . number_format($transfer->price, 0, ',', '.') . "\n\n"
+                 . "Please confirm my pickup. Thank you!";
+
+        return redirect()->away("https://wa.me/{$waNumber}?text=" . urlencode($message));
+    }
+
+    public function storeDestination(Request $request, $id)
+    {
+        $destination = \App\Models\Destination::findOrFail($id);
+
+        $request->validate([
+            'name'      => 'required|string|max:255',
+            'phone'     => 'required|string|max:25',
+            'tour_date' => 'required|date',
+        ]);
+
+        $booking = Booking::create([
+            'destination_id' => $destination->id,
+            'name'           => $request->name,
+            'phone'          => $request->phone,
+            'tour_date'      => $request->tour_date,
+            'participants'   => 1,
+            'total_price'    => 0,
+            'status'         => 'Pending',
+        ]);
+
+        $setting  = Setting::first();
+        $siteName = $setting->site_name ?? 'Bali Bali Go Trip';
+
+        $emailBody = "New Custom Destination Inquiry (#{$booking->id}) on {$siteName}\n\n"
+                   . "Destination: {$destination->name}\n"
+                   . "Guest Name: {$request->name}\n"
+                   . "WhatsApp: {$request->phone}\n"
+                   . "Preferred Date: {$request->tour_date}";
+
+        $this->sendAdminEmailNotification($setting, "[New Destination Inquiry #{$booking->id}] {$destination->name}", $emailBody);
+
+        $waNumber = preg_replace('/[^0-9]/', '', $setting->whatsapp ?? '6281234567890');
+        if (str_starts_with($waNumber, '0')) {
+            $waNumber = '62' . substr($waNumber, 1);
+        }
+
+        $message = "Hello *{$siteName}*! I would like to book a custom trip to a destination:\n\n"
+                 . "• *Booking ID:* #{$booking->id}\n"
+                 . "• *Destination:* {$destination->name}\n"
+                 . "• *Name:* {$request->name}\n"
+                 . "• *Preferred Date:* {$request->tour_date}\n\n"
+                 . "Let's discuss the number of guests, pickup location, and price details. Thank you!";
+
+        return redirect()->away("https://wa.me/{$waNumber}?text=" . urlencode($message));
     }
 }

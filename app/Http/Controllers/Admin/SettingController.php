@@ -18,31 +18,45 @@ class SettingController extends Controller
     public function update(Request $request)
     {
         $request->validate([
-            'site_name'   => 'required|string|max:255',
-            'phone'       => 'required|string|max:50',
-            'whatsapp'    => 'required|string|max:50',
-            'email'       => 'nullable|email|max:255',
-            'address'     => 'required|string',
-            'instagram'   => 'nullable|string|max:255',
-            'facebook'    => 'nullable|string|max:255',
-            'youtube'     => 'nullable|string|max:255',
-            'google_maps' => 'nullable|string',
-            'about'       => 'nullable|string',
-            'logo'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'site_name'  => 'nullable|string|max:255',
+            'phone'      => 'nullable|string|max:50',
+            'whatsapp'   => 'nullable|string|max:50',
+            'email'      => 'nullable|email|max:255',
+            'address'    => 'nullable|string',
+            'instagram'  => 'nullable|string|max:255',
+            'facebook'   => 'nullable|string|max:255',
+            'youtube'    => 'nullable|string|max:255',
+            'about'      => 'nullable|string',
+            'logo'       => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'hero_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
         ]);
 
         $setting = Setting::first() ?? new Setting();
 
-        $data = $request->only([
-            'site_name', 'phone', 'whatsapp', 'email', 'address',
-            'instagram', 'facebook', 'youtube', 'google_maps', 'about'
-        ]);
+        $data = [
+            'site_name' => $request->filled('site_name') ? $request->site_name : ($setting->site_name ?? 'Bali Bali Go Trip'),
+            'phone'     => $request->phone ?? '',
+            'whatsapp'  => $request->whatsapp ?? '',
+            'email'     => $request->email,
+            'address'   => $request->address ?? '',
+            'instagram' => $request->instagram,
+            'facebook'  => $request->facebook,
+            'youtube'   => $request->youtube,
+            'about'     => $request->about,
+        ];
 
         if ($request->hasFile('logo')) {
             if ($setting->logo && Storage::disk('public')->exists($setting->logo)) {
                 Storage::disk('public')->delete($setting->logo);
             }
             $data['logo'] = $request->file('logo')->store('settings', 'public');
+        }
+
+        if ($request->hasFile('hero_image')) {
+            if ($setting->hero_image && Storage::disk('public')->exists($setting->hero_image)) {
+                Storage::disk('public')->delete($setting->hero_image);
+            }
+            $data['hero_image'] = $request->file('hero_image')->store('settings', 'public');
         }
 
         if ($setting->exists) {

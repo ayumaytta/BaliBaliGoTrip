@@ -4,7 +4,7 @@
 <div class="max-w-3xl">
     <div class="mb-8">
         <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Website Settings</h1>
-        <p class="text-sm text-slate-500 mt-1">Atur identitas website, nomor kontak, media sosial, dan alamat kantor.</p>
+        <p class="text-sm text-slate-500 mt-1">Atur identitas website, foto background utama, nomor kontak, dan media sosial. Semua kolom bersifat opsional.</p>
     </div>
 
     @if(session('success'))
@@ -26,30 +26,60 @@
         <form action="{{ route('admin.settings.update') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
             @csrf
 
+            <!-- Nama Website -->
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Nama Website</label>
+                <input type="text" name="site_name" value="{{ old('site_name', $setting->site_name ?? '') }}" placeholder="Bali Bali Go Trip"
+                       class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+            </div>
+
+            <!-- Logo & Foto Background Hero dengan Live Preview -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Nama Website *</label>
-                    <input type="text" name="site_name" value="{{ old('site_name', $setting->site_name ?? 'Bali Bali Go Trip') }}" required
-                           class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Logo / Foto Profil Pojok Kiri</label>
+                    <input type="file" name="logo" id="logoInput" accept="image/*"
+                           onchange="previewSettingsImage(this, 'logoPreviewImg', 'logoPreviewContainer', 'logoPreviewLabel')"
+                           class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-teal-50 file:text-teal-700 file:font-semibold">
+                    
+                    <div id="logoPreviewContainer" class="mt-3 {{ !empty($setting->logo) ? '' : 'hidden' }} flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <img id="logoPreviewImg" 
+                             src="{{ !empty($setting->logo) ? asset('storage/' . $setting->logo) : '' }}" 
+                             alt="Preview Logo" 
+                             class="h-14 w-14 rounded-full object-cover border-2 border-teal-600 shrink-0">
+                        <div>
+                            <span id="logoPreviewLabel" class="text-xs font-bold text-slate-700 block">Logo tersimpan</span>
+                            <span class="text-[11px] text-slate-400">Pilih file baru untuk mengganti</span>
+                        </div>
+                    </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Logo Website (Opsional)</label>
-                    <input type="file" name="logo" accept="image/*"
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Foto Background Halaman Utama</label>
+                    <input type="file" name="hero_image" id="heroInput" accept="image/*"
+                           onchange="previewSettingsImage(this, 'heroPreviewImg', 'heroPreviewContainer', 'heroPreviewLabel')"
                            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-teal-50 file:text-teal-700 file:font-semibold">
+                    
+                    <div id="heroPreviewContainer" class="mt-3 {{ !empty($setting->hero_image) ? '' : 'hidden' }} p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <img id="heroPreviewImg" 
+                             src="{{ !empty($setting->hero_image) ? asset('storage/' . $setting->hero_image) : '' }}" 
+                             alt="Preview Hero" 
+                             class="h-24 w-full rounded-lg object-cover border border-slate-200">
+                        <span id="heroPreviewLabel" class="text-[11px] font-semibold text-slate-500 mt-1.5 block">Foto background tersimpan</span>
+                    </div>
                 </div>
             </div>
 
+            <!-- Kontak -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">No. Telepon *</label>
-                    <input type="text" name="phone" value="{{ old('phone', $setting->phone ?? '') }}" required placeholder="+62 812..."
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">No. Telepon</label>
+                    <input type="text" name="phone" value="{{ old('phone', $setting->phone ?? '') }}" placeholder="+62 812..."
                            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">WhatsApp *</label>
-                    <input type="text" name="whatsapp" value="{{ old('whatsapp', $setting->whatsapp ?? '') }}" required placeholder="62812..."
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">WhatsApp</label>
+                    <input type="text" name="whatsapp" value="{{ old('whatsapp', $setting->whatsapp ?? '') }}" placeholder="62812..."
                            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
                 </div>
 
@@ -60,6 +90,7 @@
                 </div>
             </div>
 
+            <!-- Media Sosial -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Instagram</label>
@@ -80,12 +111,14 @@
                 </div>
             </div>
 
+            <!-- Alamat Kantor -->
             <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Alamat Kantor *</label>
-                <textarea name="address" rows="3" required placeholder="Jl. Raya Kuta No. 123, Badung, Bali"
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Alamat Kantor</label>
+                <textarea name="address" rows="3" placeholder="Jl. Raya Kuta No. 123, Badung, Bali"
                           class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">{{ old('address', $setting->address ?? '') }}</textarea>
             </div>
 
+            <!-- Tentang Perusahaan -->
             <div>
                 <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Tentang Perusahaan</label>
                 <textarea name="about" rows="4" placeholder="Deskripsi singkat mengenai Bali Bali Go Trip..."
@@ -100,4 +133,24 @@
         </form>
     </div>
 </div>
+
+<script>
+    function previewSettingsImage(input, imgId, containerId, labelId) {
+        const container = document.getElementById(containerId);
+        const img = document.getElementById(imgId);
+        const label = document.getElementById(labelId);
+
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                img.src = e.target.result;
+                container.classList.remove('hidden');
+                if (label) {
+                    label.textContent = 'Preview baru: ' + input.files[0].name;
+                }
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
 @endsection
