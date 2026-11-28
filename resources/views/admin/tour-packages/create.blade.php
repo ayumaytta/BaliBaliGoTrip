@@ -161,7 +161,7 @@
         card.className = 'p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3';
         card.innerHTML = `
             <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-extrabold text-teal-700 uppercase tracking-wider">📍 Destinasi Wisata</span>
+                <span class="text-xs font-extrabold text-teal-700 uppercase tracking-wider"> Destinasi Wisata</span>
                 <button type="button" onclick="removeStop(${idx})" class="text-xs font-semibold text-red-600 hover:underline">
                     Hapus
                 </button>

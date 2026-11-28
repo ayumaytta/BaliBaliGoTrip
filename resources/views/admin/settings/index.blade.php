@@ -91,23 +91,29 @@
             </div>
 
             <!-- Media Sosial -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Instagram</label>
                     <input type="text" name="instagram" value="{{ old('instagram', $setting->instagram ?? '') }}" placeholder="https://instagram.com/..."
-                           class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                           class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">TikTok</label>
+                    <input type="text" name="tiktok" value="{{ old('tiktok', $setting->tiktok ?? '') }}" placeholder="https://tiktok.com/@..."
+                           class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Facebook</label>
                     <input type="text" name="facebook" value="{{ old('facebook', $setting->facebook ?? '') }}" placeholder="https://facebook.com/..."
-                           class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                           class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">YouTube</label>
                     <input type="text" name="youtube" value="{{ old('youtube', $setting->youtube ?? '') }}" placeholder="https://youtube.com/..."
-                           class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                           class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
                 </div>
             </div>
 

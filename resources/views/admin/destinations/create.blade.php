@@ -80,7 +80,7 @@
                     </label>
                     <a id="openGoogleMapsBtn" href="https://www.google.com/maps?q=-8.409518,115.188919" target="_blank"
                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 text-xs font-bold transition">
-                        🗺️ Lihat di Google Maps &nearr;
+                        Lihat di Google Maps &nearr;
                     </a>
                 </div>
                 

@@ -17,35 +17,32 @@
 
     @include('partials.navbar')
 
-    <!-- HERO BANNER -->
+   <!-- HERO BANNER -->
     <section class="relative bg-slate-900 text-white py-16 sm:py-20 overflow-hidden">
-        <img src="https://images.unsplash.com/photo-1544644181-1484b3fdfc62?auto=format&fit=crop&w=1920&q=80" 
-             alt="Bali Airport Transfer" 
-             class="absolute inset-0 w-full h-full object-cover opacity-25">
-        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/70 to-slate-900/60"></div>
+        <img src="https://images.unsplash.com/photo-1506012787146-f92b2d7d6d96?auto=format&fit=crop&w=1920&q=80" alt="Bali Airport Transfer" class="absolute inset-0 w-full h-full object-cover object-center opacity-55">
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/50 to-slate-900/35"></div>
 
         <div class="relative max-w-4xl mx-auto px-4 text-center">
             <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest bg-teal-500/20 text-teal-300 border border-teal-400/30 mb-4">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
-                Reliable & Punctual Pickup
+                Comfortable & Reliable Transfers
             </span>
-            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight">Bali Airport & Area Transfer</h1>
-            <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto mt-3">
-                Hassle-free private transfer with English-speaking driver, flight tracking, and zero hidden fees.
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight drop-shadow-sm">Bali Airport & Private Transfer</h1>
+            <p class="text-slate-100 text-sm sm:text-base max-w-xl mx-auto mt-3">
+                Enjoy a smooth and comfortable journey with our private transportation services. Our friendly drivers ensure convenient pickups and reliable transfers to your destination across Bali.
             </p>
 
-            <div class="flex flex-wrap items-center justify-center gap-3 mt-7 text-xs font-semibold text-slate-200">
-                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15">
+            <div class="flex flex-wrap items-center justify-center gap-3 mt-7 text-xs font-semibold text-slate-100">
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-950/50 backdrop-blur-xs border border-white/20">
                     <svg class="w-3.5 h-3.5 text-teal-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
-                    Free Airport Waiting
+                    Easy Booking
                 </span>
-                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15">
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-950/50 backdrop-blur-xs border border-white/20">
                     <svg class="w-3.5 h-3.5 text-teal-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
-                    Private AC Vehicle
+                    Friendly Service
                 </span>
-                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15">
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-950/50 backdrop-blur-xs border border-white/20">
                     <svg class="w-3.5 h-3.5 text-teal-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
-                    Fuel & Parking Included
+                    On-Time Service
                 </span>
             </div>
         </div>

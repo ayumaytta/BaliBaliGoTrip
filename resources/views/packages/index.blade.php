@@ -14,14 +14,14 @@
     @include('partials.navbar')
 
     <section class="bg-slate-900 text-white py-16 relative overflow-hidden">
-        <img src="https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=1920&q=80" alt="Bali Tour Packages" class="absolute inset-0 w-full h-full object-cover opacity-30">
+        <img src="https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=1920&q=80" alt="Bali Tour Packages" class="absolute inset-0 w-full h-full object-cover opacity-35">
         <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <span class="inline-block px-3.5 py-1 rounded-full text-xs font-semibold bg-teal-500/20 text-teal-300 border border-teal-400/30 mb-3">
-                Explore the Island of Gods
+                Discover the Wonders of Bali
             </span>
-            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight">All Bali Tour Packages</h1>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight">Explore Our Bali Tour Packages</h1>
             <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto mt-3">
-                Choose from our curated private tour packages with experienced local guides and transparent pricing.
+                Find the perfect journey for your Bali getaway. Explore our handpicked tour packages, featuring beautiful destinations, authentic cultural experiences, and unforgettable adventures.
             </p>
         </div>
     </section>

@@ -13,12 +13,25 @@
 
     @include('partials.navbar')
 
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-12">
-        <div class="mb-10">
-            <span class="text-xs font-bold uppercase tracking-widest text-teal-600">Guest Testimonials</span>
-            <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">All Traveler Reviews</h1>
-        </div>
+    <!-- HERO BANNER (BALI COASTAL CLIFF SUNSET) -->
+    <section class="relative bg-slate-900 text-white py-16 sm:py-20 overflow-hidden">
+        <img src="https://images.unsplash.com/photo-1573790387438-4da905039392?auto=format&fit=crop&w=1920&q=80" 
+             alt="Bali Traveler Reviews" 
+             class="absolute inset-0 w-full h-full object-cover object-center opacity-50">
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/50 to-slate-900/35"></div>
 
+        <div class="relative max-w-4xl mx-auto px-4 text-center">
+            <span class="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-teal-500/20 text-teal-300 border border-teal-400/30 mb-3">
+                Real Reviews, Real Experiences
+            </span>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight drop-shadow-sm">What Our Guests Say About Us</h1>
+            <p class="text-slate-100 text-sm sm:text-base max-w-xl mx-auto mt-3">
+                Discover genuine experiences and memorable stories shared by our guests after exploring Bali with our.
+            </p>
+        </div>
+    </section>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-14">
         @if(session('success'))
             <div class="mb-8 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-medium">
                 ✓ {{ session('success') }}

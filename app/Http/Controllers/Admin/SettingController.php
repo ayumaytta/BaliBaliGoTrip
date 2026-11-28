@@ -25,6 +25,7 @@ class SettingController extends Controller
             'address'    => 'nullable|string',
             'instagram'  => 'nullable|string|max:255',
             'facebook'   => 'nullable|string|max:255',
+            'tiktok'     => 'nullable|string|max:255',
             'youtube'    => 'nullable|string|max:255',
             'about'      => 'nullable|string',
             'logo'       => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
@@ -41,6 +42,7 @@ class SettingController extends Controller
             'address'   => $request->address ?? '',
             'instagram' => $request->instagram,
             'facebook'  => $request->facebook,
+            'tiktok'    => $request->tiktok,
             'youtube'   => $request->youtube,
             'about'     => $request->about,
         ];

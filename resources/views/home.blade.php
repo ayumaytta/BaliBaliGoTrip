@@ -43,13 +43,21 @@
                         Discover the Best of <span class="text-teal-400">Bali</span> With Us
                     </h1>
                     <p class="text-base sm:text-lg text-slate-200 leading-relaxed mb-8">
-                        {{ $setting->about ?? 'Experience unforgettable journeys to iconic temples, hidden beaches, and authentic cultural heritage with our private local guides.' }}
+                        {{ $setting->about ?? 'Your Bali adventure starts here! Discover beautiful landscapes, unique traditions, and unforgettable moments across the Island of the Gods.' }}
                     </p>
-                    <div class="flex flex-wrap items-center gap-4">
-                        <a href="{{ route('packages.index') }}" class="px-7 py-3.5 rounded-full bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-teal-500/25">
+                        <div class="flex flex-wrap items-center gap-3.5 mt-8">
+                        <a href="{{ route('packages.index') }}"
+                        class="px-6 py-3.5 rounded-full text-xs sm:text-sm font-bold bg-teal-600 hover:bg-teal-500 text-white shadow-lg shadow-teal-950/30 transition">
                             Explore Tour Packages
                         </a>
-                        <a href="{{ route('airport.transfer') }}" class="px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/25 text-white font-semibold text-sm transition">
+
+                        <a href="{{ route('destinations.public') }}"
+                        class="px-6 py-3.5 rounded-full text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-md transition">
+                            Explore Destinations
+                        </a>
+
+                        <a href="{{ route('airport.transfer') }}"
+                        class="px-6 py-3.5 rounded-full text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-md transition">
                             Airport Transfer
                         </a>
                     </div>
@@ -443,24 +451,143 @@
         <span class="text-xs font-extrabold tracking-wide pr-1">Chat WhatsApp</span>
     </a>
 
-    <!-- CONTACT FOOTER -->
-    <footer class="bg-slate-950 text-slate-400 py-14 border-t border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-            <div>
-                <span class="text-white font-extrabold text-xl">{{ $setting->site_name ?? 'Bali Bali Go Trip' }}</span>
-                <p class="text-sm text-slate-400 mt-2 leading-relaxed max-w-md">
-                    {{ $setting->address ?? 'Bali, Indonesia' }}
-                </p>
-                <div class="mt-4 flex flex-wrap gap-4 text-xs text-slate-300">
-                    @if(!empty($setting->phone)) <span>Tel: {{ $setting->phone }}</span> @endif
-                    @if(!empty($setting->whatsapp)) <span>WhatsApp: {{ $setting->whatsapp }}</span> @endif
-                    @if(!empty($setting->email)) <span>Email: {{ $setting->email }}</span> @endif
+    <!-- COMPANY PROFILE & CONNECT FOOTER (AESTHETIC SECTION) -->
+    @php
+        $footerWa = preg_replace('/[^0-9]/', '', $setting->whatsapp ?? '6281234567890');
+        if (str_starts_with($footerWa, '0')) {
+            $footerWa = '62' . substr($footerWa, 1);
+        }
+        $igUrl = !empty($setting->instagram)
+            ? (Str::startsWith($setting->instagram, ['http://', 'https://']) ? $setting->instagram : 'https://instagram.com/' . ltrim($setting->instagram, '@/'))
+            : null;
+        $ttUrl = !empty($setting->tiktok)
+            ? (Str::startsWith($setting->tiktok, ['http://', 'https://']) ? $setting->tiktok : 'https://tiktok.com/@' . ltrim($setting->tiktok, '@/'))
+            : null;
+        $fbUrl = !empty($setting->facebook)
+            ? (Str::startsWith($setting->facebook, ['http://', 'https://']) ? $setting->facebook : 'https://facebook.com/' . ltrim($setting->facebook, '/'))
+            : null;
+    @endphp
+    <footer id="about-us" class="relative bg-slate-950 text-slate-300 overflow-hidden border-t border-slate-800/80">
+        <!-- Subtle Ambient Glow Background -->
+        <div class="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-teal-500/10 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-emerald-500/10 blur-3xl"></div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12">
+            <!-- Aesthetic Profile Card -->
+            <div class="rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-md p-7 sm:p-10 lg:p-12 shadow-2xl">
+                <div class="flex flex-col lg:flex-row items-center lg:items-start justify-between gap-10">
+                    
+                    <!-- Left: Large Aesthetic Logo + Company Profile Description -->
+                    <div class="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-6 sm:gap-8 max-w-2xl">
+                        <div class="relative shrink-0 group">
+                            <div class="absolute -inset-1.5 rounded-full bg-gradient-to-tr from-teal-400 via-emerald-400 to-amber-300 opacity-75 blur-sm group-hover:opacity-100 transition duration-500"></div>
+                            <img src="{{ !empty($setting->logo) ? asset('storage/' . $setting->logo) : 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=300&q=80' }}"
+                                 alt="{{ $setting->site_name ?? 'Bali Bali Go Trip' }}"
+                                 class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-4 border-slate-950 shadow-xl">
+                        </div>
+
+                        <div class="space-y-3">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest bg-teal-500/15 text-teal-300 border border-teal-400/25">
+                                Official Local Bali Travel Partner
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                                {{ $setting->site_name ?? 'Bali Bali Go Trip' }}
+                            </h2>
+                            <p class="text-sm text-slate-300/90 leading-relaxed">
+                                {{ $setting->about ?? 'Your trusted local tour & private transfer partner in Bali. Experience personalized itineraries, friendly English-speaking drivers, and unforgettable island memories.' }}
+                            </p>
+
+                            <!-- Contact Pills -->
+                            <div class="pt-2 flex flex-wrap items-center justify-center sm:justify-start gap-3 text-xs">
+                                @if(!empty($setting->whatsapp))
+                                    <a href="https://wa.me/{{ $footerWa }}" target="_blank"
+                                       class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/30 font-semibold transition">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                        <span>WA: {{ $setting->whatsapp }}</span>
+                                    </a>
+                                @endif
+
+                                @if(!empty($setting->email))
+                                    <a href="mailto:{{ $setting->email }}"
+                                       class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 font-medium transition">
+                                        <svg class="w-3.5 h-3.5 text-teal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"/></svg>
+                                        <span>{{ $setting->email }}</span>
+                                    </a>
+                                @endif
+
+                                @if(!empty($setting->address))
+                                    <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/5 text-slate-300 border border-white/10">
+                                        <svg class="w-3.5 h-3.5 text-teal-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+                                        <span>{{ $setting->address }}</span>
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Social Media & Quick Navigation -->
+                    <div class="flex flex-col items-center lg:items-end justify-between gap-6 w-full lg:w-auto pt-6 lg:pt-0 border-t lg:border-t-0 border-white/10">
+                        <div class="text-center lg:text-right">
+                            <span class="text-xs font-bold uppercase tracking-widest text-teal-400 block">Follow & Connect</span>
+                            <p class="text-xs text-slate-400 mt-1">See our latest Bali trips & traveler stories</p>
+                        </div>
+
+                        <!-- Social Media Icon Buttons -->
+                        <div class="flex items-center gap-3.5">
+                            <!-- WhatsApp -->
+                            <a href="https://wa.me/{{ $footerWa }}" target="_blank" aria-label="WhatsApp" title="Chat on WhatsApp"
+                               class="w-12 h-12 rounded-2xl bg-white/5 hover:bg-emerald-500 border border-white/10 hover:border-emerald-400 text-white flex items-center justify-center shadow-lg hover:-translate-y-1 transition duration-300">
+                                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                                    <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+                                    <path d="M12 0C5.373 0 0 5.373 0 12c0 2.625.846 5.059 2.284 7.034L.789 23.48l4.596-1.464A11.946 11.946 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818c-2.163 0-4.172-.702-5.805-1.889l-2.735.871.888-2.646A9.776 9.776 0 012.182 12c0-5.414 4.404-9.818 9.818-9.818 5.414 0 9.818 4.404 9.818 9.818 0 5.414-4.404 9.818-9.818 9.818z"/>
+                                </svg>
+                            </a>
+
+                            <!-- Instagram -->
+                            <a href="{{ $igUrl ?? 'https://instagram.com' }}" target="_blank" aria-label="Instagram" title="Follow us on Instagram"
+                               class="w-12 h-12 rounded-2xl bg-white/5 hover:bg-gradient-to-tr hover:from-amber-500 hover:via-pink-600 hover:to-purple-600 border border-white/10 hover:border-pink-400 text-white flex items-center justify-center shadow-lg hover:-translate-y-1 transition duration-300">
+                                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                                </svg>
+                            </a>
+
+                            <!-- TikTok -->
+                            <a href="{{ $ttUrl ?? 'https://tiktok.com' }}" target="_blank" aria-label="TikTok" title="Follow us on TikTok"
+                               class="w-12 h-12 rounded-2xl bg-white/5 hover:bg-teal-500 hover:text-slate-950 border border-white/10 hover:border-teal-400 text-white flex items-center justify-center shadow-lg hover:-translate-y-1 transition duration-300">
+                                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                                    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+                                </svg>
+                            </a>
+
+                            <!-- Facebook -->
+                            <a href="{{ $fbUrl ?? 'https://facebook.com' }}" target="_blank" aria-label="Facebook" title="Follow us on Facebook"
+                               class="w-12 h-12 rounded-2xl bg-white/5 hover:bg-blue-600 border border-white/10 hover:border-blue-500 text-white flex items-center justify-center shadow-lg hover:-translate-y-1 transition duration-300">
+                                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                                    <path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/>
+                                </svg>
+                            </a>
+                        </div>
+
+                        <!-- Quick Links -->
+                        <div class="flex flex-wrap items-center justify-center lg:justify-end gap-4 text-xs text-slate-400">
+                            <a href="{{ route('destinations.public') }}" class="hover:text-teal-400 transition">Destinations</a>
+                            <span>•</span>
+                            <a href="{{ route('packages.index') }}" class="hover:text-teal-400 transition">Tour Packages</a>
+                            <span>•</span>
+                            <a href="{{ route('airport.transfer') }}" class="hover:text-teal-400 transition">Airport Transfer</a>
+                            <span>•</span>
+                            <a href="{{ route('reviews.public') }}" class="hover:text-teal-400 transition">Reviews</a>
+                        </div>
+                    </div>
+
                 </div>
             </div>
 
-            <p class="text-xs text-slate-600">
-                &copy; {{ date('Y') }} {{ $setting->site_name ?? 'Bali Bali Go Trip' }}. All rights reserved.
-            </p>
+            <!-- Bottom Copyright Bar -->
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+                <p>&copy; {{ date('Y') }} {{ $setting->site_name ?? 'Bali Bali Go Trip' }}. All rights reserved.</p>
+                <p>Curated Private Bali Tours &amp; Airport Transfers</p>
+            </div>
         </div>
     </footer>
 

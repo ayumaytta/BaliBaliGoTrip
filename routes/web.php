@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\TourPackageController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DestinationController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\Admin\BookingController as AdminBookingController;
 use App\Http\Controllers\Admin\GalleryController as AdminGalleryController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\AirportTransferController as AdminAirportTransferController;
+use App\Http\Controllers\Admin\TouristController as AdminTouristController;
 
 // ==========================================
 // 1. AUTHENTICATION (UNIFIED LOGIN & SIGN UP)
@@ -23,27 +25,33 @@ Route::post('/register', [AuthController::class, 'storeRegister'])->name('regist
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // ==========================================
-// 2. HALAMAN PENGUNJUNG (FRONTEND)
+// 2. HALAMAN PENGUNJUNG & PROFIL TOURIST
 // ==========================================
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-// Paket Tour (Lihat katalog & detail bebas, Booking wajib Login/Sign Up)
+// Profil Tourist (Wajib Login)
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('tourist.profile');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('tourist.profile.update');
+});
+
+// Paket Tour
 Route::get('/packages', [TourPackageController::class, 'index'])->name('packages.index');
 Route::get('/packages/{slug}', [TourPackageController::class, 'show'])->name('packages.detail');
 Route::get('/packages/{slug}/book', [BookingController::class, 'create'])->middleware('auth')->name('booking.create');
 Route::post('/packages/{slug}/book', [BookingController::class, 'store'])->middleware('auth')->name('booking.store');
 
-// Destinasi Wisata (Lihat bebas, Booking custom trip wajib Login/Sign Up)
+// Destinasi Wisata
 Route::get('/destinations', [HomeController::class, 'destinations'])->name('destinations.public');
 Route::get('/destinations/{id}', [HomeController::class, 'destinationDetail'])->name('destinations.detail');
 Route::post('/destinations/{id}/book', [BookingController::class, 'storeDestination'])->middleware('auth')->name('destinations.book');
 
-// Airport Transfer (Lihat kartu rute bebas, Booking & Custom Request wajib Login/Sign Up)
+// Airport Transfer
 Route::get('/airport-transfer', [HomeController::class, 'airportTransfer'])->name('airport.transfer');
 Route::post('/airport-transfer/custom', [BookingController::class, 'storeCustomTransfer'])->middleware('auth')->name('transfer.custom');
 Route::post('/airport-transfer/{id}/book', [BookingController::class, 'storeTransfer'])->middleware('auth')->name('transfer.book');
 
-// Galeri & Ulasan / Review Publik (Lihat bebas, Kirim Review wajib Login/Sign Up)
+// Galeri & Review Publik
 Route::get('/galleries', [HomeController::class, 'galleries'])->name('galleries.public');
 Route::get('/reviews', [HomeController::class, 'reviews'])->name('reviews.public');
 Route::post('/reviews', [HomeController::class, 'storeReview'])->middleware('auth')->name('client.review.store');
@@ -67,6 +75,10 @@ Route::prefix('admin')->group(function () {
         Route::get('/bookings', [AdminBookingController::class, 'index'])->name('admin.bookings.index');
         Route::patch('/bookings/{booking}/status', [AdminBookingController::class, 'updateStatus'])->name('admin.bookings.status');
         Route::delete('/bookings/{booking}', [AdminBookingController::class, 'destroy'])->name('admin.bookings.destroy');
+
+        // Riwayat & Daftar Akun Tourist yang Sign Up
+        Route::get('/tourists', [AdminTouristController::class, 'index'])->name('admin.tourists.index');
+        Route::delete('/tourists/{user}', [AdminTouristController::class, 'destroy'])->name('admin.tourists.destroy');
 
         Route::get('/settings', [AdminSettingController::class, 'index'])->name('admin.settings.index');
         Route::post('/settings', [AdminSettingController::class, 'update'])->name('admin.settings.update');
