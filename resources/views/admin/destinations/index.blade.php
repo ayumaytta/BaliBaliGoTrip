@@ -2,76 +2,83 @@
 
 @section('content')
 
-<h1>Destination</h1>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+    <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Destinations</h1>
+        <p class="text-sm text-slate-500 mt-1">Kelola daftar destinasi wisata yang tampil di halaman depan.</p>
+    </div>
 
-<br>
-
-<a href="{{ route('destinations.create') }}">
-    ➕ Tambah Destination
-</a>
-
-<br><br>
+    <a href="{{ route('destinations.create') }}" 
+       class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-sm transition">
+        <i class="bi bi-plus-lg"></i>
+        <span>Tambah Destination</span>
+    </a>
+</div>
 
 @if(session('success'))
-    <p style="color:green">
-        {{ session('success') }}
-    </p>
+    <div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-medium flex items-center gap-2">
+        <i class="bi bi-check-circle-fill"></i>
+        <span>{{ session('success') }}</span>
+    </div>
 @endif
 
-<table border="1" cellpadding="10" cellspacing="0">
+<div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-slate-50 border-b border-slate-200/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="py-3.5 px-6 w-16">No</th>
+                    <th class="py-3.5 px-6">Nama Destinasi</th>
+                    <th class="py-3.5 px-6">Slug</th>
+                    <th class="py-3.5 px-6">Status</th>
+                    <th class="py-3.5 px-6 text-right">Aksi</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-sm">
+                @forelse($destinations as $destination)
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-4 px-6 text-slate-500 font-medium">{{ $loop->iteration }}</td>
+                        <td class="py-4 px-6 font-bold text-slate-900">{{ $destination->name }}</td>
+                        <td class="py-4 px-6 text-slate-500 font-mono text-xs">{{ $destination->slug }}</td>
+                        <td class="py-4 px-6">
+                            @if($destination->is_active)
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    Aktif
+                                </span>
+                            @else
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                                    Nonaktif
+                                </span>
+                            @endif
+                        </td>
+                        <td class="py-4 px-6 text-right">
+                            <div class="inline-flex items-center gap-2">
+                                <a href="{{ route('destinations.edit', $destination->id) }}" 
+                                   class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 transition">
+                                    Edit
+                                </a>
 
-    <tr>
-        <th>No</th>
-        <th>Nama</th>
-        <th>Slug</th>
-        <th>Status</th>
-        <th>Aksi</th>
-    </tr>
-
-    @foreach($destinations as $destination)
-
-    <tr>
-
-        <td>{{ $loop->iteration }}</td>
-
-        <td>{{ $destination->name }}</td>
-
-        <td>{{ $destination->slug }}</td>
-
-        <td>
-            {{ $destination->is_active ? 'Aktif' : 'Nonaktif' }}
-        </td>
-
-        <td>
-
-            <a href="{{ route('destinations.edit',$destination->id) }}">
-                Edit
-            </a>
-
-            |
-
-            <form
-                action="{{ route('destinations.destroy',$destination->id) }}"
-                method="POST"
-                style="display:inline;"
-            >
-
-                @csrf
-                @method('DELETE')
-
-                <button
-                    onclick="return confirm('Hapus destination ini?')">
-                    Hapus
-                </button>
-
-            </form>
-
-        </td>
-
-    </tr>
-
-    @endforeach
-
-</table>
+                                <form action="{{ route('destinations.destroy', $destination->id) }}" method="POST" class="inline">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" onclick="return confirm('Hapus destination ini?')"
+                                            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 transition">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5" class="py-10 px-6 text-center text-slate-400">
+                            Belum ada data destinasi. Klik tombol "Tambah Destination" untuk membuat baru.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
 
 @endsection
