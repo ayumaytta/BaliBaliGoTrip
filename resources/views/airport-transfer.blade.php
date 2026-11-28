@@ -4,32 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Airport Transfer — {{ $setting->site_name ?? 'Bali Bali Go Trip' }}</title>
+    <link rel="icon" type="image/png" href="{{ !empty($setting->logo) ? asset('storage/' . $setting->logo) : 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=150&q=80' }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased flex flex-col min-h-screen">
 
-    <!-- NAVBAR -->
-    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-            <a href="{{ route('home') }}" class="flex items-center gap-3">
-                <img src="{{ !empty($setting->logo) ? asset('storage/' . $setting->logo) : 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=150&q=80' }}" 
-                     alt="Logo" 
-                     class="w-10 h-10 rounded-full object-cover border-2 border-teal-600 shadow-sm">
-                <div>
-                    <span class="font-extrabold text-lg text-slate-900 block leading-none">{{ $setting->site_name ?? 'Bali Bali Go Trip' }}</span>
-                    <span class="text-[10px] font-bold text-teal-600 uppercase tracking-wider">Private Transfer</span>
-                </div>
-            </a>
-            <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-slate-700 border border-slate-300 hover:bg-slate-100 transition">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
-                Back to Home
-            </a>
-        </div>
-    </header>
+    @include('partials.navbar')
 
     <!-- HERO BANNER -->
     <section class="relative bg-slate-900 text-white py-16 sm:py-20 overflow-hidden">
@@ -48,7 +34,6 @@
                 Hassle-free private transfer with English-speaking driver, flight tracking, and zero hidden fees.
             </p>
 
-            <!-- Benefit Pills -->
             <div class="flex flex-wrap items-center justify-center gap-3 mt-7 text-xs font-semibold text-slate-200">
                 <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15">
                     <svg class="w-3.5 h-3.5 text-teal-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
@@ -66,8 +51,8 @@
         </div>
     </section>
 
-    <!-- DAFTAR KARTU RUTE -->
-    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <!-- DAFTAR KARTU RUTE + CUSTOM TRANSFER REQUEST FORM DENGAN PETA -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-16">
         @if($transfers->count() > 0)
             <div class="grid grid-cols-1 {{ $transfers->count() === 1 ? 'max-w-lg mx-auto' : 'md:grid-cols-2' }} gap-7">
                 @foreach($transfers as $item)
@@ -135,11 +120,138 @@
                     </div>
                 @endforeach
             </div>
-        @else
-            <div class="bg-white border border-dashed border-slate-300 rounded-3xl p-12 text-center text-slate-500 text-sm">
-                No transfer routes available yet.
-            </div>
         @endif
+
+        <!-- CUSTOM TRANSFER REQUEST FORM DENGAN INTERACTIVE MAPS UNTUK PICKUP & DROP-OFF -->
+        <section class="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/90 shadow-sm">
+            <div class="max-w-2xl mb-7">
+                <span class="text-xs font-bold uppercase tracking-widest text-teal-600">Destination Not Listed?</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Request Custom Airport / Area Transfer</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">
+                    Need pickup or drop-off in another area of Bali? Pin your exact pickup & drop-off locations on the map below and we will confirm the rate directly on WhatsApp.
+                </p>
+            </div>
+
+            @auth
+                <form id="customTransferForm" action="{{ route('transfer.custom') }}" method="POST" autocomplete="off" class="space-y-6">
+                    @csrf
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Full Name *</label>
+                            <input type="text" name="name" value="{{ Auth::user()->role !== 'admin' ? Auth::user()->name : '' }}" required placeholder="e.g. Sarah Jenkins"
+                                   class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">WhatsApp Number *</label>
+                            <input type="text" name="phone" value="{{ Auth::user()->role !== 'admin' ? Auth::user()->phone : '' }}" required placeholder="e.g. +61 412 345 678"
+                                   class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <!-- PICKUP & DROP-OFF LOCATION + MAPS -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- PICKUP CARD -->
+                        <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <label class="text-xs font-extrabold uppercase tracking-wider text-teal-700 flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-teal-600 inline-block"></span>
+                                    Pickup Location & Pin *
+                                </label>
+                                <a id="pickupGmapLink" href="https://www.google.com/maps?q=-8.748169,115.167523" target="_blank" class="text-[11px] font-bold text-teal-600 hover:underline">
+                                    Google Maps &nearr;
+                                </a>
+                            </div>
+
+                            <input type="text" name="pickup_point" id="pickupPointInput" required placeholder="e.g. Ngurah Rai Airport / Seminyak Hotel"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+
+                            <div class="flex gap-2">
+                                <input type="text" id="pickupMapSearch" placeholder="Search pickup place on map..."
+                                       onkeydown="if(event.key==='Enter'){event.preventDefault(); searchTransferMap('pickup');}"
+                                       class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                                <button type="button" onclick="searchTransferMap('pickup')"
+                                        class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
+                                    Find
+                                </button>
+                            </div>
+
+                            <div id="pickupMap" class="w-full h-48 rounded-xl border border-slate-300 z-10"></div>
+                            <p id="pickupCoordText" class="text-[11px] text-slate-500">Pin: -8.748169, 115.167523 (Click or drag marker)</p>
+
+                            <input type="hidden" name="pickup_lat" id="pickupLat" value="-8.748169">
+                            <input type="hidden" name="pickup_lng" id="pickupLng" value="115.167523">
+                        </div>
+
+                        <!-- DROP-OFF CARD -->
+                        <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <label class="text-xs font-extrabold uppercase tracking-wider text-amber-700 flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
+                                    Drop-off Area / Hotel & Pin *
+                                </label>
+                                <a id="dropoffGmapLink" href="https://www.google.com/maps?q=-8.506853,115.262478" target="_blank" class="text-[11px] font-bold text-amber-600 hover:underline">
+                                    Google Maps &nearr;
+                                </a>
+                            </div>
+
+                            <input type="text" name="dropoff_area" id="dropoffAreaInput" required placeholder="e.g. Ubud Center / Amed / Munduk Villa"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+
+                            <div class="flex gap-2">
+                                <input type="text" id="dropoffMapSearch" placeholder="Search drop-off place on map..."
+                                       onkeydown="if(event.key==='Enter'){event.preventDefault(); searchTransferMap('dropoff');}"
+                                       class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                                <button type="button" onclick="searchTransferMap('dropoff')"
+                                        class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
+                                    Find
+                                </button>
+                            </div>
+
+                            <div id="dropoffMap" class="w-full h-48 rounded-xl border border-slate-300 z-10"></div>
+                            <p id="dropoffCoordText" class="text-[11px] text-slate-500">Pin: -8.506853, 115.262478 (Click or drag marker)</p>
+
+                            <input type="hidden" name="dropoff_lat" id="dropoffLat" value="-8.506853">
+                            <input type="hidden" name="dropoff_lng" id="dropoffLng" value="115.262478">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Pickup Date *</label>
+                            <input type="date" name="tour_date" min="{{ date('Y-m-d') }}" required
+                                   class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Passengers *</label>
+                            <input type="number" name="participants" value="2" min="1" required
+                                   class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Flight No. / Notes (Optional)</label>
+                            <input type="text" name="notes" placeholder="e.g. GA402 at 14:30"
+                                   class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="px-7 py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-md transition">
+                        Request Quote via WhatsApp &rarr;
+                    </button>
+                </form>
+            @else
+                <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-3">
+                    <p class="text-sm font-bold text-slate-800">Please Login or Sign Up to Request a Custom Transfer</p>
+                    <p class="text-xs text-slate-500">Create a free traveler account once so your contact details auto-fill on every booking.</p>
+                    <div class="flex items-center justify-center gap-3 pt-1">
+                        <a href="{{ route('login') }}" class="px-5 py-2.5 rounded-xl text-xs font-bold border border-slate-300 text-slate-700 hover:bg-slate-100 transition">Login</a>
+                        <a href="{{ route('register') }}" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-teal-600 text-white hover:bg-teal-700 transition">Sign Up</a>
+                    </div>
+                </div>
+            @endauth
+        </section>
     </main>
 
     <!-- MODAL POPUP FORM BOOKING -->
@@ -153,38 +265,49 @@
             <h3 id="modalRouteTitle" class="text-xl font-extrabold text-slate-900 mt-1">Route</h3>
             <p id="modalPrice" class="text-sm font-bold text-teal-600 mt-0.5 mb-5">IDR 0</p>
 
-            <form id="modalBookingForm" method="POST" class="space-y-4">
-                @csrf
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Full Name *</label>
-                    <input type="text" name="name" required placeholder="e.g. John Doe"
-                           class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-700 mb-1">WhatsApp Number *</label>
-                    <input type="text" name="phone" required placeholder="e.g. +61 412 345 678"
-                           class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
+            @auth
+                <form id="modalBookingForm" method="POST" autocomplete="off" class="space-y-4">
+                    @csrf
                     <div>
-                        <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Pickup Date *</label>
-                        <input type="date" name="tour_date" min="{{ date('Y-m-d') }}" required
-                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                        <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Full Name *</label>
+                        <input type="text" name="name" value="{{ Auth::user()->role !== 'admin' ? Auth::user()->name : '' }}" required placeholder="e.g. John Doe"
+                               class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Passengers *</label>
-                        <input type="number" id="modalParticipants" name="participants" value="2" min="1" max="10" required
-                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                        <label class="block text-xs font-bold uppercase text-slate-700 mb-1">WhatsApp Number *</label>
+                        <input type="text" name="phone" value="{{ Auth::user()->role !== 'admin' ? Auth::user()->phone : '' }}" required placeholder="e.g. +61 412 345 678"
+                               class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Pickup Date *</label>
+                            <input type="date" name="tour_date" min="{{ date('Y-m-d') }}" required
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Passengers *</label>
+                            <input type="number" id="modalParticipants" name="participants" value="2" min="1" max="10" required
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-md transition mt-2">
+                        Confirm & Continue to WhatsApp
+                    </button>
+                </form>
+            @else
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-3">
+                    <p class="text-sm font-bold text-slate-800">Please Login or Sign Up to Book</p>
+                    <p class="text-xs text-slate-500">Save your contact details once so future bookings only take seconds.</p>
+                    <div class="flex items-center justify-center gap-3 pt-1">
+                        <a href="{{ route('login') }}" class="flex-1 py-2.5 rounded-xl text-xs font-bold border border-slate-300 text-slate-700 hover:bg-slate-100 transition">Login</a>
+                        <a href="{{ route('register') }}" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-teal-600 text-white hover:bg-teal-700 transition">Sign Up</a>
                     </div>
                 </div>
-
-                <button type="submit" class="w-full py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-md transition mt-2">
-                    Confirm & Continue to WhatsApp
-                </button>
-            </form>
+            @endauth
         </div>
     </div>
 
@@ -200,14 +323,19 @@
             const priceText = btn.getAttribute('data-price');
             const maxPax = parseInt(btn.getAttribute('data-pax'));
 
-            document.getElementById('modalBookingForm').action = actionUrl;
+            const modalForm = document.getElementById('modalBookingForm');
+            if (modalForm) {
+                modalForm.action = actionUrl;
+            }
             document.getElementById('modalRouteTitle').innerText = routeTitle;
             document.getElementById('modalPrice').innerText = 'Fixed Rate: ' + priceText + ' (Max ' + maxPax + ' Pax)';
             
             const paxInput = document.getElementById('modalParticipants');
-            paxInput.max = maxPax;
-            if (parseInt(paxInput.value) > maxPax) {
-                paxInput.value = maxPax;
+            if (paxInput) {
+                paxInput.max = maxPax;
+                if (parseInt(paxInput.value) > maxPax) {
+                    paxInput.value = maxPax;
+                }
             }
 
             const modal = document.getElementById('bookingModal');
@@ -226,19 +354,79 @@
                 closeBookingModal();
             }
         });
-    </script>
 
-    <script>
-    window.addEventListener('pageshow', function() {
-        const form = document.getElementById('transferForm');
-        if (form) form.reset();
-        const modal = document.getElementById('transferModal');
-        if (modal) {
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+        // INTERACTIVE MAPS FOR PICKUP & DROP-OFF (CUSTOM TRANSFER)
+        const transferMaps = {};
+
+        function initTransferMap(type, lat, lng) {
+            const mapEl = document.getElementById(`${type}Map`);
+            if (!mapEl) return;
+
+            const map = L.map(`${type}Map`, { scrollWheelZoom: false }).setView([lat, lng], 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(map);
+
+            const marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+
+            function syncCoords(newLat, newLng) {
+                document.getElementById(`${type}Lat`).value = newLat.toFixed(6);
+                document.getElementById(`${type}Lng`).value = newLng.toFixed(6);
+                document.getElementById(`${type}CoordText`).innerText = `Pin: ${newLat.toFixed(6)}, ${newLng.toFixed(6)} (Click or drag marker)`;
+                document.getElementById(`${type}GmapLink`).href = `https://www.google.com/maps?q=${newLat.toFixed(6)},${newLng.toFixed(6)}`;
+            }
+
+            marker.on('dragend', function() {
+                const pos = marker.getLatLng();
+                syncCoords(pos.lat, pos.lng);
+            });
+
+            map.on('click', function(e) {
+                marker.setLatLng(e.latlng);
+                syncCoords(e.latlng.lat, e.latlng.lng);
+            });
+
+            transferMaps[type] = { map, marker, syncCoords };
         }
-    });
-</script>
+
+        function searchTransferMap(type) {
+            const query = document.getElementById(`${type}MapSearch`).value;
+            if (!query) return;
+
+            fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query + ' Bali')}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data && data.length > 0) {
+                        const lat = parseFloat(data[0].lat);
+                        const lon = parseFloat(data[0].lon);
+                        const obj = transferMaps[type];
+                        obj.map.setView([lat, lon], 14);
+                        obj.marker.setLatLng([lat, lon]);
+                        obj.syncCoords(lat, lon);
+
+                        const textInput = document.getElementById(type === 'pickup' ? 'pickupPointInput' : 'dropoffAreaInput');
+                        if (textInput && !textInput.value.trim()) {
+                            textInput.value = query;
+                        }
+                    } else {
+                        alert('Location not found. Please click directly on the map to pin the spot.');
+                    }
+                });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initTransferMap('pickup', -8.748169, 115.167523);  // Default: Ngurah Rai Airport
+            initTransferMap('dropoff', -8.506853, 115.262478); // Default: Ubud Center
+        });
+
+        window.addEventListener('pageshow', function() {
+            const modalForm = document.getElementById('modalBookingForm');
+            if (modalForm) modalForm.reset();
+            const customForm = document.getElementById('customTransferForm');
+            if (customForm) customForm.reset();
+            closeBookingModal();
+        });
+    </script>
 
 </body>
 </html>

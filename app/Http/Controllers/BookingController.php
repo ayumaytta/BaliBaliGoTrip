@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\TourPackage;
 use App\Models\Setting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -18,9 +19,22 @@ class BookingController extends Controller
         return view('booking.create', compact('package', 'setting'));
     }
 
+    private function syncTouristProfile(Request $request): void
+    {
+        if (Auth::check() && Auth::user()->role !== 'admin') {
+            $user = Auth::user();
+            $updates = [];
+            if ($request->filled('name')) $updates['name'] = $request->name;
+            if ($request->filled('phone')) $updates['phone'] = $request->phone;
+            if ($request->filled('country')) $updates['country'] = $request->country;
+            if (!empty($updates)) {
+                $user->update($updates);
+            }
+        }
+    }
+
     private function sendAdminEmailNotification(?Setting $setting, string $subject, string $bodyText): void
     {
-        // Kumpulkan semua alamat email tujuan (dari Settings Admin & .env)
         $recipients = array_filter(array_unique([
             $setting->email ?? null,
             config('mail.username'),
@@ -46,13 +60,15 @@ class BookingController extends Controller
 
         $request->validate([
             'name'            => 'required|string|max:255',
-            'phone'           => 'required|string|max:20',
+            'phone'           => 'required|string|max:25',
             'email'           => 'nullable|email',
             'country'         => 'nullable|string|max:100',
             'tour_date'       => 'required|date',
             'participants'    => 'required|integer|min:1',
             'special_request' => 'nullable|string',
         ]);
+
+        $this->syncTouristProfile($request);
 
         $totalPrice = $package->price * $request->participants;
 
@@ -113,6 +129,8 @@ class BookingController extends Controller
             'participants' => 'required|integer|min:1|max:' . $transfer->max_passengers,
         ]);
 
+        $this->syncTouristProfile($request);
+
         $booking = Booking::create([
             'airport_transfer_id' => $transfer->id,
             'name'                => $request->name,
@@ -153,6 +171,83 @@ class BookingController extends Controller
         return redirect()->away("https://wa.me/{$waNumber}?text=" . urlencode($message));
     }
 
+    public function storeCustomTransfer(Request $request)
+    {
+        $request->validate([
+            'name'         => 'required|string|max:255',
+            'phone'        => 'required|string|max:25',
+            'pickup_point' => 'required|string|max:255',
+            'pickup_lat'   => 'nullable|string|max:50',
+            'pickup_lng'   => 'nullable|string|max:50',
+            'dropoff_area' => 'required|string|max:255',
+            'dropoff_lat'  => 'nullable|string|max:50',
+            'dropoff_lng'  => 'nullable|string|max:50',
+            'tour_date'    => 'required|date',
+            'participants' => 'required|integer|min:1',
+            'notes'        => 'nullable|string|max:1000',
+        ]);
+
+        $this->syncTouristProfile($request);
+
+        $pickupMapUrl  = ($request->filled('pickup_lat') && $request->filled('pickup_lng'))
+            ? "https://www.google.com/maps?q={$request->pickup_lat},{$request->pickup_lng}"
+            : null;
+        $dropoffMapUrl = ($request->filled('dropoff_lat') && $request->filled('dropoff_lng'))
+            ? "https://www.google.com/maps?q={$request->dropoff_lat},{$request->dropoff_lng}"
+            : null;
+
+        $customNote = "Custom Transfer: {$request->pickup_point}"
+                    . ($pickupMapUrl ? " ({$pickupMapUrl})" : "")
+                    . " -> {$request->dropoff_area}"
+                    . ($dropoffMapUrl ? " ({$dropoffMapUrl})" : "")
+                    . ($request->filled('notes') ? " | Notes: {$request->notes}" : "");
+
+        $booking = Booking::create([
+            'name'            => $request->name,
+            'phone'           => $request->phone,
+            'tour_date'       => $request->tour_date,
+            'participants'    => $request->participants,
+            'special_request' => $customNote,
+            'total_price'     => 0,
+            'status'          => 'Pending',
+        ]);
+
+        $setting  = Setting::first();
+        $siteName = $setting->site_name ?? 'Bali Bali Go Trip';
+
+        $emailBody = "New Custom Airport/Area Transfer Request (#{$booking->id}) on {$siteName}\n\n"
+                   . "Pickup Point: {$request->pickup_point}\n"
+                   . ($pickupMapUrl ? "Pickup Map: {$pickupMapUrl}\n" : "")
+                   . "Drop-off Area: {$request->dropoff_area}\n"
+                   . ($dropoffMapUrl ? "Drop-off Map: {$dropoffMapUrl}\n" : "")
+                   . "Guest Name: {$request->name}\n"
+                   . "WhatsApp: {$request->phone}\n"
+                   . "Pickup Date: {$request->tour_date}\n"
+                   . "Passengers: {$request->participants} person(s)\n"
+                   . "Notes / Flight Info: " . ($request->notes ?? '-');
+
+        $this->sendAdminEmailNotification($setting, "[Custom Transfer Request #{$booking->id}] {$request->pickup_point} to {$request->dropoff_area}", $emailBody);
+
+        $waNumber = preg_replace('/[^0-9]/', '', $setting->whatsapp ?? '6281234567890');
+        if (str_starts_with($waNumber, '0')) {
+            $waNumber = '62' . substr($waNumber, 1);
+        }
+
+        $message = "Hello *{$siteName}*! I would like to request a custom Airport / Area Transfer quote:\n\n"
+                 . "• *Request ID:* #{$booking->id}\n"
+                 . "• *Pickup Location:* {$request->pickup_point}\n"
+                 . ($pickupMapUrl ? "• *Pickup Pin:* {$pickupMapUrl}\n" : "")
+                 . "• *Drop-off Destination:* {$request->dropoff_area}\n"
+                 . ($dropoffMapUrl ? "• *Drop-off Pin:* {$dropoffMapUrl}\n" : "")
+                 . "• *Name:* {$request->name}\n"
+                 . "• *Pickup Date:* {$request->tour_date}\n"
+                 . "• *Passengers:* {$request->participants} person(s)\n"
+                 . ($request->filled('notes') ? "• *Notes / Flight No.:* {$request->notes}\n" : "")
+                 . "\nPlease let me know the rate and vehicle availability. Thank you!";
+
+        return redirect()->away("https://wa.me/{$waNumber}?text=" . urlencode($message));
+    }
+
     public function storeDestination(Request $request, $id)
     {
         $destination = \App\Models\Destination::findOrFail($id);
@@ -162,6 +257,8 @@ class BookingController extends Controller
             'phone'     => 'required|string|max:25',
             'tour_date' => 'required|date',
         ]);
+
+        $this->syncTouristProfile($request);
 
         $booking = Booking::create([
             'destination_id' => $destination->id,

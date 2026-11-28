@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $destination->name }} — {{ $setting->site_name ?? 'Bali Bali Go Trip' }}</title>
+    <link rel="icon" type="image/png" href="{{ !empty($setting->logo) ? asset('storage/' . $setting->logo) : 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=150&q=80' }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -129,13 +130,13 @@
                     @csrf
                     <div>
                         <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Your Full Name *</label>
-                        <input type="text" name="name" required placeholder="e.g. Sarah Jenkins"
+                        <input type="text" name="name" value="{{ Auth::check() && Auth::user()->role !== 'admin' ? Auth::user()->name : '' }}" required placeholder="e.g. Sarah Jenkins"
                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
                     </div>
 
                     <div>
                         <label class="block text-xs font-bold uppercase text-slate-700 mb-1">WhatsApp Number *</label>
-                        <input type="text" name="phone" required placeholder="e.g. +61 412 345 678"
+                        <input type="text" name="phone" value="{{ Auth::check() && Auth::user()->role !== 'admin' ? Auth::user()->phone : '' }}" required placeholder="e.g. +61 412 345 678"
                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
                     </div>
 

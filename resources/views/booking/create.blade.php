@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Book Tour - {{ $package->title }} — {{ $setting->site_name ?? 'Bali Bali Go Trip' }}</title>
+    <link rel="icon" type="image/png" href="{{ !empty($setting->logo) ? asset('storage/' . $setting->logo) : 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=150&q=80' }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -52,7 +53,7 @@
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
                                 Full Name <span class="text-red-500">*</span>
                             </label>
-                            <input type="text" name="name" required placeholder="e.g. Sarah Jenkins"
+                            <input type="text" name="name" value="{{ Auth::check() && Auth::user()->role !== 'admin' ? Auth::user()->name : '' }}" required placeholder="e.g. Sarah Jenkins"
                                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition">
                         </div>
 
@@ -61,7 +62,7 @@
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
                                 Phone / WhatsApp Number <span class="text-red-500">*</span>
                             </label>
-                            <input type="text" name="phone" required placeholder="e.g. +61 412 345 678"
+                            <input type="text" name="phone" value="{{ Auth::check() && Auth::user()->role !== 'admin' ? Auth::user()->phone : '' }}" required placeholder="e.g. +61 412 345 678"
                                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition">
                         </div>
                     </div>
@@ -72,7 +73,7 @@
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
                                 Email Address
                             </label>
-                            <input type="email" name="email" placeholder="name@email.com"
+                            <input type="email" name="email" value="{{ Auth::check() && Auth::user()->role !== 'admin' ? Auth::user()->email : '' }}" placeholder="name@email.com"
                                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition">
                         </div>
 
@@ -81,7 +82,7 @@
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
                                 Country of Origin
                             </label>
-                            <input type="text" name="country" placeholder="e.g. Australia"
+                            <input type="text" name="country" value="{{ Auth::check() && Auth::user()->role !== 'admin' ? Auth::user()->country : '' }}" placeholder="e.g. Australia"
                                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition">
                         </div>
                     </div>
@@ -169,7 +170,7 @@
 
         qtyInput.addEventListener('input', updateSummary);
 
-        // Otomatis kosongkan form saat pengguna kembali dari WhatsApp (Back button / bfcache)
+        // Otomatis reset ke nilai awal (profil user login) saat kembali dari WhatsApp
         window.addEventListener('pageshow', function() {
             const form = document.getElementById('tourBookingForm');
             if (form) {

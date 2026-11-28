@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $setting->site_name ?? 'Bali Bali Go Trip' }} — Explore the Island of Gods</title>
+    <link rel="icon" type="image/png" href="{{ !empty($setting->logo) ? asset('storage/' . $setting->logo) : 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=150&q=80' }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -159,7 +160,7 @@
         </div>
     </section>
 
-    <!-- AIRPORT TRANSFER SECTION (DIRECT MODAL BOOKING + FIXED ONE-WAY RATE) -->
+    <!-- AIRPORT TRANSFER SECTION -->
     <section id="airport-transfer" class="py-20 bg-slate-50 border-b border-slate-200/70">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
@@ -168,7 +169,7 @@
                     <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">Bali Airport Transfer</h2>
                 </div>
                 <a href="{{ route('airport.transfer') }}" class="text-sm font-bold text-teal-600 hover:text-teal-700 inline-flex items-center gap-1">
-                    View All Routes &rarr;
+                    View All Routes & Custom Request &rarr;
                 </a>
             </div>
 
@@ -318,33 +319,48 @@
 
             <div class="max-w-xl mx-auto bg-white/10 border border-white/15 rounded-3xl p-6 sm:p-8 backdrop-blur-md">
                 <h3 class="text-lg font-bold text-white mb-1">Share Your Experience</h3>
-                <p class="text-xs text-slate-300 mb-5">Traveled with us? Leave a quick review below—no account required.</p>
+                <p class="text-xs text-slate-300 mb-5">Traveled with us? Leave a quick review below.</p>
 
-                <form action="{{ route('client.review.store') }}" method="POST" class="space-y-4">
-                    @csrf
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <input type="text" name="name" required placeholder="Your Name (e.g. John Doe)"
-                               class="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400">
-                        
-                        <input type="text" name="country" required placeholder="Your Country (e.g. Australia)"
-                               class="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400">
+                @auth
+                    <form action="{{ route('client.review.store') }}" method="POST" class="space-y-4">
+                        @csrf
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <input type="text" name="name" value="{{ Auth::user()->role !== 'admin' ? Auth::user()->name : '' }}" required placeholder="Your Name (e.g. John Doe)"
+                                   class="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400">
+                            
+                            <input type="text" name="country" value="{{ Auth::user()->role !== 'admin' ? Auth::user()->country : '' }}" required placeholder="Your Country (e.g. Australia)"
+                                   class="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400">
+                        </div>
+
+                        <select name="rating" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-white/20 text-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-400">
+                            <option value="5">★★★★★ (5/5 Excellent)</option>
+                            <option value="4">★★★★☆ (4/5 Great)</option>
+                            <option value="3">★★★☆☆ (3/5 Good)</option>
+                            <option value="2">★★☆☆☆ (2/5 Fair)</option>
+                            <option value="1">★☆☆☆☆ (1/5 Poor)</option>
+                        </select>
+
+                        <textarea name="review" rows="3" required placeholder="Write your review about our service..."
+                                  class="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400"></textarea>
+
+                        <button type="submit" class="w-full py-3 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm transition">
+                            Submit Review
+                        </button>
+                    </form>
+                @else
+                    <div class="p-6 rounded-2xl bg-white/5 border border-white/15 text-center space-y-3">
+                        <p class="text-sm font-bold text-white">Please Login or Sign Up to Leave a Review</p>
+                        <p class="text-xs text-slate-300">Create a free traveler account once so your details auto-fill on every review and trip.</p>
+                        <div class="flex items-center justify-center gap-3 pt-1">
+                            <a href="{{ route('login') }}" class="px-5 py-2.5 rounded-xl text-xs font-bold border border-white/25 text-white hover:bg-white/10 transition">
+                                Login
+                            </a>
+                            <a href="{{ route('register') }}" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-teal-500 hover:bg-teal-400 text-slate-950 transition">
+                                Sign Up
+                            </a>
+                        </div>
                     </div>
-
-                    <select name="rating" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-white/20 text-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-400">
-                        <option value="5">★★★★★ (5/5 Excellent)</option>
-                        <option value="4">★★★★☆ (4/5 Great)</option>
-                        <option value="3">★★★☆☆ (3/5 Good)</option>
-                        <option value="2">★★☆☆☆ (2/5 Fair)</option>
-                        <option value="1">★☆☆☆☆ (1/5 Poor)</option>
-                    </select>
-
-                    <textarea name="review" rows="3" required placeholder="Write your review about our service..."
-                              class="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400"></textarea>
-
-                    <button type="submit" class="w-full py-3 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm transition">
-                        Submit Review
-                    </button>
-                </form>
+                @endauth
             </div>
         </div>
     </section>
@@ -360,40 +376,51 @@
             <h3 id="homeModalRouteTitle" class="text-xl font-extrabold text-slate-900 mt-1">Route</h3>
             <p id="homeModalPrice" class="text-xs sm:text-sm font-bold text-teal-600 mt-0.5 mb-5">Fixed Rate</p>
 
-            <form id="homeTransferForm" method="POST" autocomplete="off" class="space-y-4">
-                @csrf
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Full Name *</label>
-                    <input type="text" name="name" required placeholder="e.g. John Doe"
-                           class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-700 mb-1">WhatsApp Number *</label>
-                    <input type="text" name="phone" required placeholder="e.g. +61 412 345 678"
-                           class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
+            @auth
+                <form id="homeTransferForm" method="POST" autocomplete="off" class="space-y-4">
+                    @csrf
                     <div>
-                        <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Pickup Date *</label>
-                        <input type="date" name="tour_date" min="{{ date('Y-m-d') }}" required
-                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                        <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Full Name *</label>
+                        <input type="text" name="name" value="{{ Auth::user()->role !== 'admin' ? Auth::user()->name : '' }}" required placeholder="e.g. John Doe"
+                               class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Passengers *</label>
-                        <input type="number" id="homeModalParticipants" name="participants" value="2" min="1" max="10" required
-                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                        <label class="block text-xs font-bold uppercase text-slate-700 mb-1">WhatsApp Number *</label>
+                        <input type="text" name="phone" value="{{ Auth::user()->role !== 'admin' ? Auth::user()->phone : '' }}" required placeholder="e.g. +61 412 345 678"
+                               class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Pickup Date *</label>
+                            <input type="date" name="tour_date" min="{{ date('Y-m-d') }}" required
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Passengers *</label>
+                            <input type="number" id="homeModalParticipants" name="participants" value="2" min="1" max="10" required
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <p class="text-[11px] text-slate-400">Price is flat per one-way vehicle trip (not charged per person).</p>
+
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-md transition mt-2">
+                        Confirm & Continue to WhatsApp
+                    </button>
+                </form>
+            @else
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-3">
+                    <p class="text-sm font-bold text-slate-800">Please Login or Sign Up to Book</p>
+                    <p class="text-xs text-slate-500">Save your contact details once so future bookings only take seconds.</p>
+                    <div class="flex items-center justify-center gap-3 pt-1">
+                        <a href="{{ route('login') }}" class="flex-1 py-2.5 rounded-xl text-xs font-bold border border-slate-300 text-slate-700 hover:bg-slate-100 transition">Login</a>
+                        <a href="{{ route('register') }}" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-teal-600 text-white hover:bg-teal-700 transition">Sign Up</a>
                     </div>
                 </div>
-
-                <p class="text-[11px] text-slate-400">Price is flat per one-way vehicle trip (not charged per person).</p>
-
-                <button type="submit" class="w-full py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-md transition mt-2">
-                    Confirm & Continue to WhatsApp
-                </button>
-            </form>
+            @endauth
         </div>
     </div>
 
@@ -445,15 +472,19 @@
             const maxPax = parseInt(btn.getAttribute('data-pax'));
 
             const form = document.getElementById('homeTransferForm');
-            form.reset();
-            form.action = actionUrl;
+            if (form) {
+                form.reset();
+                form.action = actionUrl;
+            }
 
             document.getElementById('homeModalRouteTitle').innerText = routeTitle;
             document.getElementById('homeModalPrice').innerText = 'One-Way Fixed Rate: ' + priceText + ' (Max ' + maxPax + ' Pax)';
             
             const paxInput = document.getElementById('homeModalParticipants');
-            paxInput.max = maxPax;
-            paxInput.value = Math.min(2, maxPax);
+            if (paxInput) {
+                paxInput.max = maxPax;
+                paxInput.value = Math.min(2, maxPax);
+            }
 
             const modal = document.getElementById('homeTransferModal');
             modal.classList.remove('hidden');
