@@ -14,9 +14,9 @@ class AdminSeeder extends Seeder
 
             'name' => 'Administrator',
 
-            'email' => 'admin@balibaligotrip.com',
+            'email' => 'balibaligotrip@gmail.com',
 
-            'password' => Hash::make('admin12345'),
+            'password' => Hash::make('baligotrip5'),
 
             'role' => 'admin',
 
