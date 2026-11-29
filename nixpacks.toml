@@ -1,0 +1,5 @@
+[phases.setup]
+nixPkgs = ["php83", "php83Packages.composer", "nodejs_20"]
+
+[start]
+cmd = "php artisan migrate --force && php artisan storage:link --force && php artisan optimize && php artisan serve --host=0.0.0.0 --port=$PORT"
