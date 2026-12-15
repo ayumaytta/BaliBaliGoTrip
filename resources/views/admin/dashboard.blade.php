@@ -6,17 +6,7 @@
     <p class="text-sm text-slate-500 mt-1">Ringkasan statistik dan aktivitas pemesanan terbaru.</p>
 </div>
 
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-    <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm flex items-center justify-between">
-        <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Destinations</span>
-            <span class="text-3xl font-extrabold text-slate-900 mt-1 block">{{ $totalDestinations }}</span>
-        </div>
-        <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center text-xl">
-            <i class="bi bi-geo-alt-fill"></i>
-        </div>
-    </div>
-
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
     <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm flex items-center justify-between">
         <div>
             <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Tour Packages</span>
@@ -78,8 +68,6 @@
                                 <span class="text-xs font-bold text-teal-600">[Tour]</span> {{ $booking->tourPackage->title }}
                             @elseif($booking->airportTransfer)
                                 <span class="text-xs font-bold text-indigo-600">[Transfer]</span> {{ $booking->airportTransfer->origin_area }} &rarr; {{ $booking->airportTransfer->area }}
-                            @elseif($booking->destination)
-                                <span class="text-xs font-bold text-amber-600">[Destination]</span> {{ $booking->destination->name }}
                             @else
                                 -
                             @endif

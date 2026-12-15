@@ -20,11 +20,6 @@
             <span>Dashboard</span>
         </a>
 
-        <a href="{{ route('destinations.index') }}"
-           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('destinations.*') ? 'bg-teal-600 text-white shadow-sm' : 'text-slate-400 hover:text-white hover:bg-slate-800/70' }}">
-            <i class="bi bi-geo-alt-fill"></i>
-            <span>Destinations</span>
-        </a>
 
         <a href="{{ route('tour-packages.index') }}"
            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('tour-packages.*') ? 'bg-teal-600 text-white shadow-sm' : 'text-slate-400 hover:text-white hover:bg-slate-800/70' }}">

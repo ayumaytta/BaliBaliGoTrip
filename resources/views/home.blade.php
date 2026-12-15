@@ -45,15 +45,10 @@
                     <p class="text-base sm:text-lg text-slate-200 leading-relaxed mb-8">
                         {{ $setting->about ?? 'Your Bali adventure starts here! Discover beautiful landscapes, unique traditions, and unforgettable moments across the Island of the Gods.' }}
                     </p>
-                        <div class="flex flex-wrap items-center gap-3.5 mt-8">
+                    <div class="flex flex-wrap items-center gap-3.5 mt-8">
                         <a href="{{ route('packages.index') }}"
                         class="px-6 py-3.5 rounded-full text-xs sm:text-sm font-bold bg-teal-600 hover:bg-teal-500 text-white shadow-lg shadow-teal-950/30 transition">
                             Explore Tour Packages
-                        </a>
-
-                        <a href="{{ route('destinations.public') }}"
-                        class="px-6 py-3.5 rounded-full text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-md transition">
-                            Explore Destinations
                         </a>
 
                         <a href="{{ route('airport.transfer') }}"
@@ -64,43 +59,6 @@
                 </div>
             </div>
         </div>
-    </section>
-
-    <!-- DESTINATIONS SECTION -->
-    <section id="destinations" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
-            <div>
-                <span class="text-xs font-bold uppercase tracking-widest text-teal-600">Popular Destinations</span>
-                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">Explore Amazing Places</h2>
-            </div>
-            <a href="{{ route('destinations.public') }}" class="text-sm font-bold text-teal-600 hover:text-teal-700 inline-flex items-center gap-1">
-                View All Destinations &rarr;
-            </a>
-        </div>
-
-        @if($destinations->count() > 0)
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                @foreach($destinations as $destination)
-                    <a href="{{ route('destinations.detail', $destination->id) }}" class="group relative h-80 rounded-2xl overflow-hidden shadow-md bg-slate-800 block">
-                        @if($destination->image)
-                            <img src="{{ asset('storage/' . $destination->image) }}" alt="{{ $destination->name }}" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
-                        @endif
-                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/30 to-transparent"></div>
-                        <div class="absolute bottom-0 inset-x-0 p-5 text-white">
-                            <h3 class="text-xl font-bold leading-snug">{{ $destination->name }}</h3>
-                            @if(!empty($destination->description))
-                                <p class="text-xs text-slate-300 line-clamp-2 mt-1.5">{{ $destination->description }}</p>
-                            @endif
-                            <span class="text-[11px] font-bold text-teal-300 mt-2 inline-block">Explore & Custom Book &rarr;</span>
-                        </div>
-                    </a>
-                @endforeach
-            </div>
-        @else
-            <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-slate-500 text-sm">
-                No destinations available yet.
-            </div>
-        @endif
     </section>
 
     <!-- TOUR PACKAGES SECTION -->
@@ -120,7 +78,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     @foreach($packages as $package)
                         @php
-                            $destLabel = $package->custom_destinations ?? ($package->destination->name ?? null);
+                            $destLabel = $package->custom_destinations ?? null;
                         @endphp
                         <div class="bg-slate-50 rounded-2xl overflow-hidden border border-slate-200/80 hover:shadow-xl hover:-translate-y-1 transition duration-300 flex flex-col">
                             <div class="relative h-56 bg-slate-200 overflow-hidden">
@@ -570,11 +528,11 @@
 
                         <!-- Quick Links -->
                         <div class="flex flex-wrap items-center justify-center lg:justify-end gap-4 text-xs text-slate-400">
-                            <a href="{{ route('destinations.public') }}" class="hover:text-teal-400 transition">Destinations</a>
-                            <span>•</span>
                             <a href="{{ route('packages.index') }}" class="hover:text-teal-400 transition">Tour Packages</a>
                             <span>•</span>
                             <a href="{{ route('airport.transfer') }}" class="hover:text-teal-400 transition">Airport Transfer</a>
+                            <span>•</span>
+                            <a href="{{ route('galleries.public') }}" class="hover:text-teal-400 transition">Gallery</a>
                             <span>•</span>
                             <a href="{{ route('reviews.public') }}" class="hover:text-teal-400 transition">Reviews</a>
                         </div>

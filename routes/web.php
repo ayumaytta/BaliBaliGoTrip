@@ -7,7 +7,6 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\DestinationController;
 use App\Http\Controllers\Admin\TourPackageController as AdminTourPackageController;
 use App\Http\Controllers\Admin\BookingController as AdminBookingController;
 use App\Http\Controllers\Admin\GalleryController as AdminGalleryController;
@@ -41,11 +40,6 @@ Route::get('/packages/{slug}', [TourPackageController::class, 'show'])->name('pa
 Route::get('/packages/{slug}/book', [BookingController::class, 'create'])->middleware('auth')->name('booking.create');
 Route::post('/packages/{slug}/book', [BookingController::class, 'store'])->middleware('auth')->name('booking.store');
 
-// Destinasi Wisata
-Route::get('/destinations', [HomeController::class, 'destinations'])->name('destinations.public');
-Route::get('/destinations/{id}', [HomeController::class, 'destinationDetail'])->name('destinations.detail');
-Route::post('/destinations/{id}/book', [BookingController::class, 'storeDestination'])->middleware('auth')->name('destinations.book');
-
 // Airport Transfer
 Route::get('/airport-transfer', [HomeController::class, 'airportTransfer'])->name('airport.transfer');
 Route::post('/airport-transfer/custom', [BookingController::class, 'storeCustomTransfer'])->middleware('auth')->name('transfer.custom');
@@ -67,7 +61,6 @@ Route::prefix('admin')->group(function () {
     Route::middleware('auth')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
 
-        Route::resource('destinations', DestinationController::class);
         Route::resource('tour-packages', AdminTourPackageController::class);
         Route::resource('airport-transfers', AdminAirportTransferController::class)->except(['show']);
         Route::resource('galleries', AdminGalleryController::class)->only(['index', 'store', 'update', 'destroy']);

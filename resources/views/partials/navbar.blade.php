@@ -17,7 +17,6 @@
             <!-- Desktop Menu -->
             <nav class="hidden xl:flex items-center gap-6 text-sm font-semibold text-slate-600">
                 <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'text-teal-600 font-bold' : 'hover:text-teal-600 transition' }}">Home</a>
-                <a href="{{ route('destinations.public') }}" class="{{ request()->routeIs('destinations.*') ? 'text-teal-600 font-bold' : 'hover:text-teal-600 transition' }}">Destinations</a>
                 <a href="{{ route('packages.index') }}" class="{{ request()->routeIs('packages.*') || request()->routeIs('booking.*') ? 'text-teal-600 font-bold' : 'hover:text-teal-600 transition' }}">Tour Packages</a>
                 <a href="{{ route('airport.transfer') }}" class="{{ request()->routeIs('airport.transfer') ? 'text-teal-600 font-bold' : 'hover:text-teal-600 transition' }}">Airport Transfer</a>
                 <a href="{{ route('galleries.public') }}" class="{{ request()->routeIs('galleries.public') ? 'text-teal-600 font-bold' : 'hover:text-teal-600 transition' }}">Gallery</a>
@@ -78,7 +77,6 @@
     <!-- Mobile Dropdown Navigation -->
     <div id="touristMobileNavMenu" class="hidden xl:hidden bg-white border-t border-slate-200/80 px-4 pt-3 pb-5 space-y-1 shadow-xl">
         <a href="{{ route('home') }}" class="block px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('home') ? 'font-bold text-teal-600 bg-teal-50/70' : 'font-semibold text-slate-700 hover:bg-slate-50' }}">Home</a>
-        <a href="{{ route('destinations.public') }}" class="block px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('destinations.*') ? 'font-bold text-teal-600 bg-teal-50/70' : 'font-semibold text-slate-700 hover:bg-slate-50' }}">Destinations</a>
         <a href="{{ route('packages.index') }}" class="block px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('packages.*') || request()->routeIs('booking.*') ? 'font-bold text-teal-600 bg-teal-50/70' : 'font-semibold text-slate-700 hover:bg-slate-50' }}">Tour Packages</a>
         <a href="{{ route('airport.transfer') }}" class="block px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('airport.transfer') ? 'font-bold text-teal-600 bg-teal-50/70' : 'font-semibold text-slate-700 hover:bg-slate-50' }}">Airport Transfer</a>
         <a href="{{ route('galleries.public') }}" class="block px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('galleries.public') ? 'font-bold text-teal-600 bg-teal-50/70' : 'font-semibold text-slate-700 hover:bg-slate-50' }}">Gallery</a>
