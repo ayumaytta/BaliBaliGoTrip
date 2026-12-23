@@ -17,6 +17,12 @@
 
     @include('partials.navbar')
 
+    @php
+        $adultPrice = (int) $package->price;
+        $childPrice = !is_null($package->child_price) ? (int) $package->child_price : $adultPrice;
+        $minPax     = max(1, (int) ($package->min_pax ?? 1));
+    @endphp
+
     <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
             <div>
@@ -53,7 +59,7 @@
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
                                 Full Name <span class="text-red-500">*</span>
                             </label>
-                            <input type="text" name="name" value="{{ Auth::check() && Auth::user()->role !== 'admin' ? Auth::user()->name : '' }}" required placeholder="e.g. Sarah Jenkins"
+                            <input type="text" name="name" value="{{ old('name', Auth::check() && Auth::user()->role !== 'admin' ? Auth::user()->name : '') }}" required placeholder="e.g. Sarah Jenkins"
                                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition">
                         </div>
 
@@ -62,7 +68,7 @@
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
                                 Phone / WhatsApp Number <span class="text-red-500">*</span>
                             </label>
-                            <input type="text" name="phone" value="{{ Auth::check() && Auth::user()->role !== 'admin' ? Auth::user()->phone : '' }}" required placeholder="e.g. +61 412 345 678"
+                            <input type="text" name="phone" value="{{ old('phone', Auth::check() && Auth::user()->role !== 'admin' ? Auth::user()->phone : '') }}" required placeholder="e.g. +61 412 345 678"
                                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition">
                         </div>
                     </div>
@@ -73,7 +79,7 @@
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
                                 Email Address
                             </label>
-                            <input type="email" name="email" value="{{ Auth::check() && Auth::user()->role !== 'admin' ? Auth::user()->email : '' }}" placeholder="name@email.com"
+                            <input type="email" name="email" value="{{ old('email', Auth::check() && Auth::user()->role !== 'admin' ? Auth::user()->email : '') }}" placeholder="name@email.com"
                                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition">
                         </div>
 
@@ -82,30 +88,50 @@
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
                                 Country of Origin
                             </label>
-                            <input type="text" name="country" value="{{ Auth::check() && Auth::user()->role !== 'admin' ? Auth::user()->country : '' }}" placeholder="e.g. Australia"
+                            <input type="text" name="country" value="{{ old('country', Auth::check() && Auth::user()->role !== 'admin' ? Auth::user()->country : '') }}" placeholder="e.g. Australia"
                                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition">
                         </div>
                     </div>
 
+                    <!-- Tour Date -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                            Preferred Tour Date <span class="text-red-500">*</span>
+                        </label>
+                        <input type="date" name="tour_date" value="{{ old('tour_date') }}" min="{{ date('Y-m-d') }}" required
+                               class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition">
+                    </div>
+
+                    <!-- Note Minimal Booking -->
+                    <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-amber-500 text-white text-[11px] font-bold flex items-center justify-center shrink-0">!</span>
+                        <span>Minimum booking for this package is <strong>{{ $minPax }} pax</strong> (total Adults + Children).</span>
+                    </div>
+
+                    <!-- Adult & Child Inputs -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                        <!-- Tour Date -->
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                                Preferred Tour Date <span class="text-red-500">*</span>
+                                Adults <span class="text-red-500">*</span>
+                                <span class="text-[11px] font-normal normal-case text-slate-500">(IDR {{ number_format($adultPrice, 0, ',', '.') }}/person)</span>
                             </label>
-                            <input type="date" name="tour_date" min="{{ date('Y-m-d') }}" required
+                            <input type="number" id="adults" name="adults" value="{{ old('adults', $minPax) }}" min="1" required
                                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition">
                         </div>
 
-                        <!-- Participants -->
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                                Number of Participants <span class="text-red-500">*</span>
+                                Children
+                                <span class="text-[11px] font-normal normal-case text-slate-500">(IDR {{ number_format($childPrice, 0, ',', '.') }}/child)</span>
                             </label>
-                            <input type="number" id="participants" name="participants" value="1" min="1" required
+                            <input type="number" id="children" name="children" value="{{ old('children', 0) }}" min="0"
                                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition">
                         </div>
                     </div>
+
+                    <p id="minPaxWarning" class="hidden text-xs font-bold text-red-600">
+                        Total participants (Adults + Children) must be at least {{ $minPax }} pax to book this tour.
+                    </p>
 
                     <!-- Special Request -->
                     <div>
@@ -113,11 +139,11 @@
                             Special Requests (Optional)
                         </label>
                         <textarea name="special_request" rows="4" placeholder="e.g. Hotel pickup location in Kuta/Seminyak, baby seat request, dietary notes, etc."
-                                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition"></textarea>
+                                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition">{{ old('special_request') }}</textarea>
                     </div>
 
-                    <button type="submit" 
-                            class="w-full py-4 px-6 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm tracking-wide shadow-md shadow-teal-600/20 transition">
+                    <button type="submit" id="btnSubmitBooking"
+                            class="w-full py-4 px-6 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm tracking-wide shadow-md shadow-teal-600/20 transition">
                         Confirm & Book via WhatsApp &rarr;
                     </button>
                 </form>
@@ -130,19 +156,23 @@
 
                 <div class="space-y-3 text-sm border-y border-slate-100 py-4 mb-4">
                     <div class="flex justify-between text-slate-600">
-                        <span>Price per person</span>
-                        <span class="font-semibold text-slate-900">IDR {{ number_format($package->price, 0, ',', '.') }}</span>
+                        <span>Adult ({{ number_format($adultPrice, 0, ',', '.') }} &times; <span id="summary-adults">{{ $minPax }}</span>)</span>
+                        <span class="font-semibold text-slate-900" id="summary-adult-subtotal">IDR {{ number_format($adultPrice * $minPax, 0, ',', '.') }}</span>
                     </div>
                     <div class="flex justify-between text-slate-600">
-                        <span>Participants</span>
-                        <span class="font-semibold text-slate-900"><span id="summary-qty">1</span> person(s)</span>
+                        <span>Child ({{ number_format($childPrice, 0, ',', '.') }} &times; <span id="summary-children">0</span>)</span>
+                        <span class="font-semibold text-slate-900" id="summary-child-subtotal">IDR 0</span>
+                    </div>
+                    <div class="flex justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
+                        <span>Total Participants</span>
+                        <span class="font-bold text-slate-800"><span id="summary-total-pax">{{ $minPax }}</span> pax</span>
                     </div>
                 </div>
 
                 <div class="flex items-center justify-between">
                     <span class="text-sm font-bold text-slate-700">Estimated Total</span>
                     <span id="summary-total" class="text-xl font-extrabold text-teal-600">
-                        IDR {{ number_format($package->price, 0, ',', '.') }}
+                        IDR {{ number_format($adultPrice * $minPax, 0, ',', '.') }}
                     </span>
                 </div>
             </div>
@@ -156,21 +186,46 @@
     </footer>
 
     <script>
-        const pricePerPerson = {{ (int) $package->price }};
-        const qtyInput = document.getElementById('participants');
-        const summaryQty = document.getElementById('summary-qty');
-        const summaryTotal = document.getElementById('summary-total');
+        const adultPrice = {{ $adultPrice }};
+        const childPrice = {{ $childPrice }};
+        const minPax     = {{ $minPax }};
+
+        const adultsInput   = document.getElementById('adults');
+        const childrenInput = document.getElementById('children');
+        const submitBtn     = document.getElementById('btnSubmitBooking');
+        const warningEl     = document.getElementById('minPaxWarning');
 
         function updateSummary() {
-            const qty = Math.max(1, parseInt(qtyInput.value) || 1);
-            const total = pricePerPerson * qty;
-            summaryQty.textContent = qty;
-            summaryTotal.textContent = 'IDR ' + total.toLocaleString('id-ID');
+            const adults   = Math.max(0, parseInt(adultsInput.value) || 0);
+            const children = Math.max(0, parseInt(childrenInput.value) || 0);
+            const totalPax = adults + children;
+
+            const adultSubtotal = adults * adultPrice;
+            const childSubtotal = children * childPrice;
+            const grandTotal    = adultSubtotal + childSubtotal;
+
+            document.getElementById('summary-adults').textContent = adults;
+            document.getElementById('summary-children').textContent = children;
+            document.getElementById('summary-total-pax').textContent = totalPax;
+            document.getElementById('summary-adult-subtotal').textContent = 'IDR ' + adultSubtotal.toLocaleString('id-ID');
+            document.getElementById('summary-child-subtotal').textContent = 'IDR ' + childSubtotal.toLocaleString('id-ID');
+            document.getElementById('summary-total').textContent = 'IDR ' + grandTotal.toLocaleString('id-ID');
+
+            if (totalPax < minPax || adults < 1) {
+                warningEl.classList.remove('hidden');
+                submitBtn.disabled = true;
+            } else {
+                warningEl.classList.add('hidden');
+                submitBtn.disabled = false;
+            }
         }
 
-        qtyInput.addEventListener('input', updateSummary);
+        adultsInput.addEventListener('input', updateSummary);
+        childrenInput.addEventListener('input', updateSummary);
 
-        // Otomatis reset ke nilai awal (profil user login) saat kembali dari WhatsApp
+        document.addEventListener('DOMContentLoaded', updateSummary);
+
+        // Otomatis reset ke nilai awal saat kembali dari WhatsApp
         window.addEventListener('pageshow', function() {
             const form = document.getElementById('tourBookingForm');
             if (form) {

@@ -56,7 +56,7 @@
                        class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
                         Durasi <span class="text-red-500">*</span>
@@ -72,12 +72,32 @@
                     <input type="text" name="category" value="{{ old('category', $tourPackage->category) }}" required
                            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">
                 </div>
+            </div>
+
+            <!-- HARGA ADULT, HARGA CHILD & MINIMAL BOOKING -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-2">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                        Harga Adult (Rp) <span class="text-red-500">*</span>
+                    </label>
+                    <input type="number" name="price" value="{{ old('price', $tourPackage->price) }}" required min="0"
+                           class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">
+                </div>
 
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                        Harga (Rp) <span class="text-red-500">*</span>
+                        Harga Child (Rp) <span class="text-slate-400 font-normal normal-case">(Opsional)</span>
                     </label>
-                    <input type="number" name="price" value="{{ old('price', $tourPackage->price) }}" required
+                    <input type="number" name="child_price" value="{{ old('child_price', $tourPackage->child_price) }}" min="0" placeholder="350000"
+                           class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">
+                    <p class="text-[11px] text-slate-400 mt-1">Kosongkan jika sama dengan harga Adult.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                        Minimal Booking (Pax) <span class="text-red-500">*</span>
+                    </label>
+                    <input type="number" name="min_pax" value="{{ old('min_pax', $tourPackage->min_pax ?? 1) }}" required min="1"
                            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">
                 </div>
             </div>
@@ -125,13 +145,79 @@
 
             <div>
                 <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                    Deskripsi Lengkap & Itinerary <span class="text-red-500">*</span>
+                    Information <span class="text-red-500">*</span>
                 </label>
-                <textarea name="description" rows="6" required
+                <textarea name="description" rows="5" required
                           class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">{{ old('description', $tourPackage->description) }}</textarea>
             </div>
 
-            <div class="flex items-center gap-2">
+            <!-- DETAIL TAMBAHAN PAKET (1 BARIS = 1 POIN) -->
+            <div class="pt-4 border-t border-slate-100 space-y-4">
+                <div>
+                    <h2 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">Informasi Tambahan Paket</h2>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Tulis 1 poin per baris (tekan Enter untuk poin baru). Kosongkan jika tidak perlu ditampilkan.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                            Itinerary (1 baris = 1 jadwal/poin)
+                        </label>
+                        <textarea name="itinerary_text" rows="5" placeholder="08:00 - Pick up at hotel&#10;09:30 - Arrive at Melasti Beach&#10;11:30 - Visit GWK Cultural Park&#10;14:00 - Lunch&#10;16:30 - Uluwatu Temple & Kecak Dance"
+                                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">{{ old('itinerary_text', $tourPackage->itinerary_text) }}</textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">
+                            Included (Termasuk)
+                        </label>
+                        <textarea name="included" rows="4" placeholder="Private air-conditioned car&#10;English speaking driver&#10;Fuel & parking fees"
+                                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">{{ old('included', $tourPackage->included) }}</textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-rose-700 mb-2">
+                            Excluded (Tidak Termasuk)
+                        </label>
+                        <textarea name="excluded" rows="4" placeholder="Personal expenses&#10;Lunch & drinks&#10;Tipping for driver"
+                                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">{{ old('excluded', $tourPackage->excluded) }}</textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                            What to Bring (Yang Perlu Dibawa)
+                        </label>
+                        <textarea name="what_to_bring" rows="4" placeholder="Comfortable shoes&#10;Sunscreen & hat&#10;Cash in IDR for personal needs"
+                                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">{{ old('what_to_bring', $tourPackage->what_to_bring) }}</textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-amber-700 mb-2">
+                            What to Know (Perlu Diketahui)
+                        </label>
+                        <textarea name="good_to_know" rows="4" placeholder="Wear modest clothing when visiting temples&#10;Free cancellation up to 24 hours before"
+                                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">{{ old('good_to_know', $tourPackage->good_to_know) }}</textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                            Terms of Payment (Ketentuan Pembayaran)
+                        </label>
+                        <textarea name="terms_payment" rows="4" placeholder="Cash on the day in IDR&#10;No deposit required for standard booking"
+                                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">{{ old('terms_payment', $tourPackage->terms_payment) }}</textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                            Terms & Conditions (Syarat & Ketentuan)
+                        </label>
+                        <textarea name="terms_conditions" rows="4" placeholder="Prices are per person based on minimum booking&#10;Pickup time depends on your hotel location"
+                                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">{{ old('terms_conditions', $tourPackage->terms_conditions) }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 pt-2">
                 <input type="checkbox" name="is_active" id="is_active" value="1" {{ ($tourPackage->is_active ?? true) ? 'checked' : '' }} class="w-4 h-4 text-teal-600 rounded border-slate-300">
                 <label for="is_active" class="text-sm font-medium text-slate-700">Tampilkan paket ini di website</label>
             </div>

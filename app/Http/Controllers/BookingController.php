@@ -58,19 +58,36 @@ class BookingController extends Controller
     {
         $package = TourPackage::where('slug', $slug)->where('is_active', true)->firstOrFail();
 
+        $minPax     = max(1, (int) ($package->min_pax ?? 1));
+        $adultPrice = (int) $package->price;
+        $childPrice = !is_null($package->child_price) ? (int) $package->child_price : $adultPrice;
+
         $request->validate([
             'name'            => 'required|string|max:255',
             'phone'           => 'required|string|max:25',
             'email'           => 'nullable|email',
             'country'         => 'nullable|string|max:100',
             'tour_date'       => 'required|date',
-            'participants'    => 'required|integer|min:1',
+            'adults'          => 'nullable|integer|min:1',
+            'children'        => 'nullable|integer|min:0',
+            'participants'    => 'nullable|integer|min:1',
             'special_request' => 'nullable|string',
         ]);
 
+        // Ambil jumlah Adult & Child (fallback ke participants jika form lama)
+        $adults   = $request->filled('adults') ? (int) $request->adults : (int) ($request->participants ?? 1);
+        $children = (int) ($request->children ?? 0);
+        $totalPax = $adults + $children;
+
+        if ($totalPax < $minPax) {
+            return back()
+                ->withErrors(['adults' => "Minimum booking for this package is {$minPax} pax (total Adult + Child)."])
+                ->withInput();
+        }
+
         $this->syncTouristProfile($request);
 
-        $totalPrice = $package->price * $request->participants;
+        $totalPrice = ($adults * $adultPrice) + ($children * $childPrice);
 
         $booking = Booking::create([
             'tour_package_id' => $package->id,
@@ -79,7 +96,9 @@ class BookingController extends Controller
             'email'           => $request->email,
             'country'         => $request->country,
             'tour_date'       => $request->tour_date,
-            'participants'    => $request->participants,
+            'participants'    => $totalPax,
+            'adults'          => $adults,
+            'children'        => $children,
             'special_request' => $request->special_request,
             'total_price'     => $totalPrice,
             'status'          => 'Pending',
@@ -88,13 +107,15 @@ class BookingController extends Controller
         $setting  = Setting::first();
         $siteName = $setting->site_name ?? 'Bali Bali Go Trip';
 
+        $paxDetail = "{$adults} Adult(s)" . ($children > 0 ? ", {$children} Child(ren)" : "") . " (Total: {$totalPax} pax)";
+
         $emailBody = "New Tour Package Booking (#{$booking->id}) on {$siteName}\n\n"
                    . "Package: {$package->title}\n"
                    . "Guest Name: {$request->name}\n"
                    . "WhatsApp: {$request->phone}\n"
                    . "Country: " . ($request->country ?? '-') . "\n"
                    . "Tour Date: {$request->tour_date}\n"
-                   . "Participants: {$request->participants} person(s)\n"
+                   . "Participants: {$paxDetail}\n"
                    . "Total Price: IDR " . number_format($totalPrice, 0, ',', '.') . "\n"
                    . "Special Request: " . ($request->special_request ?? '-');
 
@@ -110,7 +131,7 @@ class BookingController extends Controller
                  . "• *Package:* {$package->title}\n"
                  . "• *Name:* {$request->name}\n"
                  . "• *Tour Date:* {$request->tour_date}\n"
-                 . "• *Participants:* {$request->participants} person(s)\n"
+                 . "• *Participants:* {$paxDetail}\n"
                  . "• *Total Price:* IDR " . number_format($totalPrice, 0, ',', '.') . "\n"
                  . ($request->special_request ? "• *Special Request:* {$request->special_request}\n" : "")
                  . "\nPlease confirm my reservation. Thank you!";

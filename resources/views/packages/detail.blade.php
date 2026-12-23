@@ -26,6 +26,10 @@
         $destText = $package->custom_destinations ?? ($package->destination->name ?? null);
         $stopsList = is_array($package->destination_stops) ? $package->destination_stops : [];
 
+        $adultPrice = (int) $package->price;
+        $childPrice = !is_null($package->child_price) ? (int) $package->child_price : $adultPrice;
+        $minPax     = max(1, (int) ($package->min_pax ?? 1));
+
         $galleryItems = [];
         foreach ($stopsList as $idx => $stop) {
             if (!empty($stop['image'])) {
@@ -176,14 +180,6 @@
                     </div>
                 @endif
 
-                <!-- Tour Description -->
-                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
-                    <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-4">Tour Description & Itinerary</h2>
-                    <div class="text-slate-600 text-sm sm:text-base leading-relaxed whitespace-pre-line">
-                        {{ $package->description }}
-                    </div>
-                </div>
-
                 <!-- Destination Photo Gallery -->
                 @if(count($galleryItems) > 0 || ($package->images && $package->images->count() > 0))
                     <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
@@ -231,7 +227,128 @@
                     </div>
                 @endif
 
-                <!-- Included Facilities -->
+                <!-- INFORMATION -->
+                @if(!empty($package->description))
+                    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-4">Information</h2>
+                        <div class="text-slate-600 text-sm sm:text-base leading-relaxed whitespace-pre-line">
+                            {{ $package->description }}
+                        </div>
+                    </div>
+                @endif
+
+                <!-- ITINERARY -->
+                @if(!empty($package->itinerary_text))
+                    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-4">Itinerary</h2>
+                        <ul class="space-y-2.5 text-sm text-slate-700">
+                            @foreach(array_filter(array_map('trim', explode("\n", $package->itinerary_text))) as $item)
+                                <li class="flex items-start gap-2.5">
+                                    <span class="w-2 h-2 rounded-full bg-teal-600 shrink-0 mt-2"></span>
+                                    <span>{{ $item }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <!-- INCLUDED & EXCLUDED -->
+                @if(!empty($package->included) || !empty($package->excluded))
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        @if(!empty($package->included))
+                            <div class="bg-emerald-50/70 rounded-2xl p-6 border border-emerald-200/80">
+                                <h2 class="text-sm font-extrabold uppercase tracking-wider text-emerald-800 mb-4 flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center">✓</span>
+                                    Included
+                                </h2>
+                                <ul class="space-y-2.5 text-sm text-slate-700">
+                                    @foreach(array_filter(array_map('trim', explode("\n", $package->included))) as $item)
+                                        <li class="flex items-start gap-2.5">
+                                            <span class="text-emerald-600 font-bold mt-0.5">✓</span>
+                                            <span>{{ $item }}</span>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
+                        @if(!empty($package->excluded))
+                            <div class="bg-rose-50/70 rounded-2xl p-6 border border-rose-200/80">
+                                <h2 class="text-sm font-extrabold uppercase tracking-wider text-rose-800 mb-4 flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded-full bg-rose-500 text-white text-xs flex items-center justify-center">✕</span>
+                                    Excluded
+                                </h2>
+                                <ul class="space-y-2.5 text-sm text-slate-700">
+                                    @foreach(array_filter(array_map('trim', explode("\n", $package->excluded))) as $item)
+                                        <li class="flex items-start gap-2.5">
+                                            <span class="text-rose-500 font-bold mt-0.5">✕</span>
+                                            <span>{{ $item }}</span>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+                    </div>
+                @endif
+
+                <!-- WHAT TO BRING -->
+                @if(!empty($package->what_to_bring))
+                    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-4">What to Bring</h2>
+                        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-700">
+                            @foreach(array_filter(array_map('trim', explode("\n", $package->what_to_bring))) as $item)
+                                <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                                    <span class="text-teal-600 font-bold">•</span>
+                                    <span>{{ $item }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <!-- WHAT TO KNOW -->
+                @if(!empty($package->good_to_know))
+                    <div class="bg-amber-50/70 rounded-2xl p-6 sm:p-8 border border-amber-200/80">
+                        <h2 class="text-lg sm:text-xl font-bold text-amber-900 mb-4">What to Know</h2>
+                        <ul class="space-y-2.5 text-sm text-slate-700">
+                            @foreach(array_filter(array_map('trim', explode("\n", $package->good_to_know))) as $item)
+                                <li class="flex items-start gap-2.5">
+                                    <span class="w-5 h-5 rounded-full bg-amber-500 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">!</span>
+                                    <span>{{ $item }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <!-- TERMS OF PAYMENT & TERMS & CONDITIONS -->
+                @if(!empty($package->terms_payment) || !empty($package->terms_conditions))
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        @if(!empty($package->terms_payment))
+                            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                                <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-900 mb-3">Terms of Payment</h2>
+                                <ul class="space-y-2 text-xs sm:text-sm text-slate-600 list-disc list-inside">
+                                    @foreach(array_filter(array_map('trim', explode("\n", $package->terms_payment))) as $item)
+                                        <li>{{ $item }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
+                        @if(!empty($package->terms_conditions))
+                            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                                <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-900 mb-3">Terms & Conditions</h2>
+                                <ul class="space-y-2 text-xs sm:text-sm text-slate-600 list-disc list-inside">
+                                    @foreach(array_filter(array_map('trim', explode("\n", $package->terms_conditions))) as $item)
+                                        <li>{{ $item }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+                    </div>
+                @endif
+
+                <!-- Included Facilities (Legacy table) -->
                 @if($package->facilities && $package->facilities->count() > 0)
                     <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
                         <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-4">Included Facilities</h2>
@@ -248,7 +365,7 @@
                     </div>
                 @endif
 
-                <!-- Structured Itinerary -->
+                <!-- Structured Itinerary (Legacy table) -->
                 @if($package->itineraries && $package->itineraries->count() > 0)
                     <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
                         <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-6">Tour Schedule</h2>
@@ -271,24 +388,24 @@
 
             <!-- RIGHT COLUMN: BOOKING SIDEBAR -->
             <div class="lg:sticky lg:top-28 bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-lg">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Starting From</span>
-                <div class="flex items-baseline gap-1.5 mt-1 mb-6 pb-6 border-b border-slate-100">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Starting From (Adult)</span>
+                <div class="flex items-baseline gap-1.5 mt-1 mb-4">
                     <span class="text-3xl font-extrabold text-teal-600">
-                        IDR {{ number_format($package->price, 0, ',', '.') }}
+                        IDR {{ number_format($adultPrice, 0, ',', '.') }}
                     </span>
                     <span class="text-xs text-slate-500 font-medium">/ person</span>
                 </div>
 
-                <ul class="space-y-3 text-sm text-slate-600 mb-6">
-                    <li class="flex items-start justify-between gap-4">
-                        <span class="shrink-0">Destinations</span>
-                        <span class="font-semibold text-slate-900 text-right">{{ $destText ?? 'Bali' }}</span>
-                    </li>
-                    <li class="flex items-center justify-between">
-                        <span>Duration</span>
-                        <span class="font-semibold text-slate-900">{{ $package->duration ?? '-' }}</span>
-                    </li>
-                </ul>
+                @if(!is_null($package->child_price))
+                    <div class="flex items-center justify-between text-xs py-2 px-3 rounded-lg bg-slate-50 border border-slate-100 mb-4">
+                        <span class="font-semibold text-slate-600">Child Price</span>
+                        <span class="font-bold text-slate-900">IDR {{ number_format($childPrice, 0, ',', '.') }} / child</span>
+                    </div>
+                @endif
+
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold mb-6">
+                    Minimum booking: {{ $minPax }} pax (total Adult + Child)
+                </div>
 
                 <a href="{{ route('booking.create', $package->slug) }}" 
                    class="w-full block text-center py-4 px-6 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm tracking-wide uppercase shadow-md shadow-teal-600/20 transition">
