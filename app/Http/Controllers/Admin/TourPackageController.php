@@ -85,7 +85,7 @@ class TourPackageController extends Controller
             'title'               => ['required', 'string', 'max:255'],
             'stops'               => ['required', 'array', 'min:1'],
             'stops.*.name'        => ['required', 'string', 'max:255'],
-            'stops.*.description' => ['nullable', 'string', 'max:1000'],
+            'stops.*.description' => ['nullable', 'string'],
             'stops.*.lat'         => ['nullable', 'string'],
             'stops.*.lng'         => ['nullable', 'string'],
             'stops.*.image'       => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
