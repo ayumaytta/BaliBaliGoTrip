@@ -81,11 +81,49 @@
             ->filter(fn ($row) => $row['title'] !== '' || $row['description'] !== '')
             ->values();
 
+        $normalizePoints = function ($raw) {
+            if (is_array($raw)) {
+                return collect($raw)
+                    ->map(fn ($v) => trim((string) $v))
+                    ->filter()
+                    ->values()
+                    ->all();
+            }
+
+            $parsed = \App\Models\TourPackage::parsePointList($raw);
+            if (!empty($parsed)) {
+                return collect($parsed)
+                    ->map(fn ($v) => trim((string) $v))
+                    ->filter()
+                    ->values()
+                    ->all();
+            }
+
+            if (is_string($raw) && trim($raw) !== '') {
+                $decoded = json_decode($raw, true);
+                if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                    return collect($decoded)
+                        ->map(fn ($v) => trim((string) $v))
+                        ->filter()
+                        ->values()
+                        ->all();
+                }
+
+                return collect(preg_split("/\r\n|\r|\n/", $raw))
+                    ->map(fn ($v) => trim((string) $v))
+                    ->filter()
+                    ->values()
+                    ->all();
+            }
+
+            return [];
+        };
+
         $listSections = [
-            ['title' => 'Included', 'items' => \App\Models\TourPackage::parsePointList($package->included ?? null), 'accent' => 'text-teal-700', 'icon' => 'bi-check-circle-fill text-teal-600'],
-            ['title' => 'Excluded', 'items' => \App\Models\TourPackage::parsePointList($package->excluded ?? null), 'accent' => 'text-rose-700', 'icon' => 'bi-x-circle-fill text-rose-500'],
-            ['title' => 'What to Bring', 'items' => \App\Models\TourPackage::parsePointList($package->what_to_bring ?? null), 'accent' => 'text-slate-900', 'icon' => 'bi-backpack2-fill text-slate-600'],
-            ['title' => 'What to Know', 'items' => \App\Models\TourPackage::parsePointList($package->good_to_know ?? $package->what_to_know ?? null), 'accent' => 'text-slate-900', 'icon' => 'bi-info-circle-fill text-slate-600'],
+            ['title' => 'Included', 'items' => $normalizePoints($package->included ?? null), 'accent' => 'text-teal-700', 'icon' => 'bi-check-circle-fill text-teal-600'],
+            ['title' => 'Excluded', 'items' => $normalizePoints($package->excluded ?? null), 'accent' => 'text-rose-700', 'icon' => 'bi-x-circle-fill text-rose-500'],
+            ['title' => 'What to Bring', 'items' => $normalizePoints($package->what_to_bring ?? null), 'accent' => 'text-slate-900', 'icon' => 'bi-backpack2-fill text-slate-600'],
+            ['title' => 'What to Know', 'items' => $normalizePoints($package->good_to_know ?? $package->what_to_know ?? null), 'accent' => 'text-slate-900', 'icon' => 'bi-info-circle-fill text-slate-600'],
         ];
 
         $textSections = [
