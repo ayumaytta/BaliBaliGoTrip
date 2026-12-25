@@ -12,7 +12,7 @@
     if (empty($existingStops) || !is_array($existingStops)) {
         $fallbackName = $tourPackage->custom_destinations ?? ($tourPackage->destination->name ?? '');
         $existingStops = [[
-            'name' => $fallbackName, 'description' => '',
+            'name' => $fallbackName,
             'lat' => -8.409518, 'lng' => 115.188919, 'image' => $legacyExtras[0] ?? null,
         ]];
     } else {
@@ -22,15 +22,52 @@
             }
         }
     }
+
+    $rawItinerary = old('itinerary_items');
+    if (! is_array($rawItinerary)) {
+        $sourceItinerary = $tourPackage->itinerary_text;
+        $decoded = is_string($sourceItinerary) ? json_decode($sourceItinerary, true) : (is_array($sourceItinerary) ? $sourceItinerary : null);
+        if (is_array($decoded)) {
+            $rawItinerary = $decoded;
+        } elseif (is_string($sourceItinerary) && trim($sourceItinerary) !== '') {
+            $rawItinerary = [['title' => 'Itinerary', 'description' => $sourceItinerary]];
+        } else {
+            $rawItinerary = [];
+        }
+    }
+    $itineraryRows = collect($rawItinerary)
+        ->map(fn ($r) => [
+            'title' => (string) (is_array($r) ? ($r['title'] ?? '') : ''),
+            'description' => (string) (is_array($r) ? ($r['description'] ?? '') : ''),
+        ])
+        ->filter(fn ($r) => $r['title'] !== '' || $r['description'] !== '')
+        ->values()
+        ->all();
+    if (count($itineraryRows) === 0) {
+        $itineraryRows = [['title' => '', 'description' => '']];
+    }
+
+    $mainImageSrc = $tourPackage->image
+        ? (\Illuminate\Support\Str::startsWith($tourPackage->image, ['http://', 'https://'])
+            ? $tourPackage->image
+            : asset('storage/' . ltrim(preg_replace('#^storage/#', '', $tourPackage->image), '/')))
+        : '';
+
+    $allowUnderMinPax = (bool) old('allow_under_min_pax', $tourPackage->allow_under_min_pax ?? false);
+    $surchargePercent = old('under_min_pax_surcharge_percent', $tourPackage->under_min_pax_surcharge_percent ?? 50);
+
+    $pointRepeaters = [
+        ['name' => 'included', 'label' => 'Included', 'label_class' => 'text-emerald-700', 'placeholder' => 'Contoh: Transportasi AC + Driver', 'items' => \App\Models\TourPackage::parsePointList(old('included', $tourPackage->included ?? null))],
+        ['name' => 'excluded', 'label' => 'Excluded', 'label_class' => 'text-rose-700', 'placeholder' => 'Contoh: Tiket pesawat / pengeluaran pribadi', 'items' => \App\Models\TourPackage::parsePointList(old('excluded', $tourPackage->excluded ?? null))],
+        ['name' => 'what_to_bring', 'label' => 'What to Bring', 'label_class' => 'text-slate-700', 'placeholder' => 'Contoh: Sunblock, topi, sepatu nyaman', 'items' => \App\Models\TourPackage::parsePointList(old('what_to_bring', $tourPackage->what_to_bring ?? null))],
+        ['name' => 'good_to_know', 'label' => 'What to Know', 'label_class' => 'text-amber-700', 'placeholder' => 'Contoh: Durasi perjalanan sekitar 8-10 jam', 'items' => \App\Models\TourPackage::parsePointList(old('good_to_know', $tourPackage->good_to_know ?? null))],
+    ];
 @endphp
 
 <div class="max-w-4xl">
     <div class="mb-6">
-        <a href="{{ route('tour-packages.index', ['type' => $selectedType]) }}"
-           class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-teal-600 transition whitespace-nowrap">
-            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
-            </svg>
+        <a href="{{ route('tour-packages.index', ['type' => $selectedType]) }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-teal-600 transition whitespace-nowrap">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
             <span>Kembali ke Daftar</span>
         </a>
         <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-2">
@@ -56,94 +93,117 @@
 
             <div>
                 <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Judul <span class="text-red-500">*</span></label>
-                <input type="text" name="title" value="{{ old('title', $tourPackage->title) }}" required
-                       class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">
+                <input type="text" name="title" value="{{ old('title', $tourPackage->title) }}" required class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Kelompok <span class="text-red-500">*</span></label>
-                    <select name="type" required
-                            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 transition">
+                    <select name="type" required class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 transition">
                         <option value="tour" @selected($selectedType === 'tour')>Bali Tour Package</option>
                         <option value="activity" @selected($selectedType === 'activity')>Bali Activities</option>
                     </select>
                 </div>
-
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Durasi <span class="text-red-500">*</span></label>
-                    <input type="text" name="duration" value="{{ old('duration', $tourPackage->duration) }}" required
-                           class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">
+                    <input type="text" name="duration" value="{{ old('duration', $tourPackage->duration) }}" required class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">
                 </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-2">
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Harga Adult (Rp) <span class="text-red-500">*</span></label>
-                    <input type="number" name="price" value="{{ old('price', $tourPackage->price) }}" required min="0"
-                           class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">
+                    <input type="number" name="price" value="{{ old('price', $tourPackage->price) }}" required min="0" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Harga Child (Rp)</label>
-                    <input type="number" name="child_price" value="{{ old('child_price', $tourPackage->child_price) }}" min="0"
-                           class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">
+                    <input type="number" name="child_price" value="{{ old('child_price', $tourPackage->child_price) }}" min="0" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Minimal Booking (Pax) <span class="text-red-500">*</span></label>
-                    <input type="number" name="min_pax" value="{{ old('min_pax', $tourPackage->min_pax ?? 1) }}" required min="1"
-                           class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">
+                    <input type="number" name="min_pax" value="{{ old('min_pax', $tourPackage->min_pax ?? 1) }}" required min="1" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">
+                </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+                <label class="inline-flex items-center gap-2.5 cursor-pointer">
+                    <input type="checkbox" id="allowUnderMinPax" name="allow_under_min_pax" value="1" @checked($allowUnderMinPax) class="w-4 h-4 text-teal-600 rounded border-slate-300">
+                    <span class="text-sm font-bold text-slate-800">Izinkan booking di bawah Minimal Pax (dengan surcharge)</span>
+                </label>
+                <div id="surchargePercentWrap" class="max-w-xs {{ $allowUnderMinPax ? '' : 'hidden' }}">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Tambahan Biaya / Surcharge (%)</label>
+                    <input type="number" name="under_min_pax_surcharge_percent" min="0" max="300" step="1" value="{{ $surchargePercent }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
                 </div>
             </div>
 
             <div class="pt-4 border-t border-slate-100">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Daftar Destinasi, Foto Spot, Deskripsi &amp; Lokasi Peta <span class="text-red-500">*</span></label>
-                    </div>
-                    <button type="button" onclick="addStop()"
-                            class="px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 text-xs font-bold transition whitespace-nowrap shrink-0">
-                        + Tambah Destinasi
-                    </button>
-                </div>
-                <div id="stopsContainer" class="space-y-4"></div>
-            </div>
-
-            <div class="pt-4 border-t border-slate-100">
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Ganti Foto Utama / Sampul (Opsional)</label>
-                <input type="file" name="image" accept="image/jpeg,image/png,image/webp" onchange="previewMainImage(this)"
-                       class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-teal-50 file:text-teal-700 file:font-semibold">
-                <div id="mainPreviewBox" class="{{ $tourPackage->image ? '' : 'hidden' }} mt-3 rounded-xl overflow-hidden border border-slate-200 h-44 max-w-sm bg-slate-100">
-                    <img id="mainPreviewImg" src="{{ $tourPackage->image ? asset('storage/' . $tourPackage->image) : '' }}" alt="Preview Foto Utama" class="w-full h-full object-cover">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Foto Utama / Sampul (Opsional)</label>
+                <input type="file" id="mainImageInput" name="image" accept="image/jpeg,image/png,image/webp" onchange="previewMainImage(this)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-teal-50 file:text-teal-700 file:font-semibold">
+                <input type="hidden" name="remove_image" id="removeMainImageInput" value="0">
+                <div id="mainPreviewBox" class="{{ $mainImageSrc !== '' ? '' : 'hidden' }} mt-3 space-y-2 max-w-sm">
+                    <div class="rounded-xl overflow-hidden border border-slate-200 h-44 bg-slate-100"><img id="mainPreviewImg" src="{{ $mainImageSrc }}" alt="Preview Foto Utama" class="w-full h-full object-cover"></div>
+                    <button type="button" onclick="replaceMainImage()" class="px-3 py-1.5 rounded-lg border border-teal-200 bg-teal-50 text-teal-700 hover:bg-teal-100 text-xs font-semibold transition">Ganti Foto Sampul</button>
                 </div>
             </div>
 
             <div>
                 <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Information <span class="text-red-500">*</span></label>
-                <textarea name="description" rows="6" required
-                          class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">{{ old('description', $tourPackage->description) }}</textarea>
+                <textarea name="description" rows="6" required class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">{{ old('description', $tourPackage->description) }}</textarea>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 space-y-3" data-itinerary-repeater>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Itinerary</label>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Judul destinasi otomatis tersinkron ke Daftar Destinasi di bawah.</p>
+                    </div>
+                    <button type="button" data-itinerary-add class="px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 text-xs font-bold transition whitespace-nowrap shrink-0">+ Tambah Itinerary</button>
+                </div>
+                <div class="space-y-3" data-itinerary-list>
+                    @foreach ($itineraryRows as $i => $row)
+                        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3" data-itinerary-row>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold text-sky-700 uppercase tracking-wider" data-itinerary-label>Itinerary {{ $i + 1 }}</span>
+                                <button type="button" data-itinerary-remove class="text-xs font-semibold text-red-600 hover:underline whitespace-nowrap">Hapus</button>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Judul Destinasi</label>
+                                <input type="text" name="itinerary_items[{{ $i }}][title]" value="{{ $row['title'] }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Deskripsi Destinasi</label>
+                                <textarea name="itinerary_items[{{ $i }}][description]" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">{{ $row['description'] }}</textarea>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100">
+                <div class="mb-3"><label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Foto Destinasi &amp; Lokasi Peta per Itinerary <span class="text-red-500">*</span></label></div>
+                <div id="stopsContainer" class="space-y-4"></div>
             </div>
 
             <div class="pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div class="md:col-span-2">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Itinerary</label>
-                    <textarea name="itinerary_text" rows="5" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">{{ old('itinerary_text', $tourPackage->itinerary_text) }}</textarea>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">Included</label>
-                    <textarea name="included" rows="4" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">{{ old('included', $tourPackage->included) }}</textarea>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-rose-700 mb-2">Excluded</label>
-                    <textarea name="excluded" rows="4" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">{{ old('excluded', $tourPackage->excluded) }}</textarea>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">What to Bring</label>
-                    <textarea name="what_to_bring" rows="4" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">{{ old('what_to_bring', $tourPackage->what_to_bring) }}</textarea>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-amber-700 mb-2">What to Know</label>
-                    <textarea name="good_to_know" rows="4" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">{{ old('good_to_know', $tourPackage->good_to_know) }}</textarea>
-                </div>
+                @foreach ($pointRepeaters as $field)
+                    @php $rows = count($field['items']) > 0 ? $field['items'] : ['']; @endphp
+                    <div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-4" data-point-repeater data-name="{{ $field['name'] }}" data-placeholder="{{ $field['placeholder'] }}">
+                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                            <label class="text-xs font-bold uppercase tracking-wider {{ $field['label_class'] }}">{{ $field['label'] }}</label>
+                            <button type="button" data-point-add class="px-2.5 py-1 rounded-lg bg-white hover:bg-teal-50 text-teal-700 border border-slate-300 text-xs font-bold transition whitespace-nowrap">+ Tambah Poin</button>
+                        </div>
+                        <div class="space-y-2" data-point-list>
+                            @foreach ($rows as $idx => $item)
+                                <div class="flex items-center gap-2" data-point-row>
+                                    <span class="w-6 text-right text-xs font-bold text-slate-500 select-none" data-point-num>{{ $idx + 1 }}.</span>
+                                    <input type="text" name="{{ $field['name'] }}[]" value="{{ $item }}" placeholder="{{ $field['placeholder'] }}" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">
+                                    <button type="button" data-point-remove class="px-2.5 py-2 rounded-xl border border-rose-200 bg-white text-rose-600 hover:bg-rose-50 text-xs font-bold transition">&times;</button>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endforeach
+
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Terms of Payment</label>
                     <textarea name="terms_payment" rows="4" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition">{{ old('terms_payment', $tourPackage->terms_payment) }}</textarea>
@@ -169,76 +229,39 @@
 
 <script>
     const storageBaseUrl = "{{ asset('storage') }}/";
-    function escapeHtml(str) {
-        return String(str ?? '')
-            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
+    function escapeHtml(str) { return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+    function replaceMainImage() { document.getElementById('mainImageInput')?.click(); }
     function previewMainImage(input) {
-        const box = document.getElementById('mainPreviewBox'), img = document.getElementById('mainPreviewImg');
-        if (input.files?.[0]) {
-            const r = new FileReader();
-            r.onload = e => { img.src = e.target.result; box.classList.remove('hidden'); };
-            r.readAsDataURL(input.files[0]);
-        }
+        const box = document.getElementById('mainPreviewBox'), img = document.getElementById('mainPreviewImg'), removeFlag = document.getElementById('removeMainImageInput');
+        if (input.files && input.files[0]) { if (removeFlag) removeFlag.value = '0'; const r = new FileReader(); r.onload = e => { img.src = e.target.result; box.classList.remove('hidden'); }; r.readAsDataURL(input.files[0]); }
     }
+    function replaceStopImage(idx) { document.querySelector(`#stop-card-${idx} input[type="file"][name="stops[${idx}][image]"]`)?.click(); }
     function previewStopImage(input, idx) {
-        const box = document.getElementById(`stop-img-preview-box-${idx}`), img = document.getElementById(`stop-img-preview-${idx}`);
-        if (input.files?.[0]) {
-            const r = new FileReader();
-            r.onload = e => { img.src = e.target.result; box.classList.remove('hidden'); };
-            r.readAsDataURL(input.files[0]);
-        }
+        const box = document.getElementById(`stop-img-preview-box-${idx}`), img = document.getElementById(`stop-img-preview-${idx}`), removeFlag = document.getElementById(`stop-remove-img-${idx}`);
+        if (input.files && input.files[0]) { if (removeFlag) removeFlag.value = '0'; const r = new FileReader(); r.onload = e => { img.src = e.target.result; box.classList.remove('hidden'); }; r.readAsDataURL(input.files[0]); }
     }
-    let stopCounter = 0;
-    const stopMaps = {};
-    function addStop(name = '', description = '', lat = -8.409518, lng = 115.188919, existingImage = '') {
+    function refreshStopLabels() { document.querySelectorAll('#stopsContainer [data-stop-card]').forEach((card, i) => { const l = card.querySelector('[data-stop-label]'); if (l) l.textContent = `Destinasi Wisata ${i + 1}`; }); }
+    let stopCounter = 0; const stopMaps = {};
+    function addStop(name = '', lat = -8.409518, lng = 115.188919, existingImage = null) {
         const idx = stopCounter++;
         const safeLat = Number.isFinite(parseFloat(lat)) ? parseFloat(lat) : -8.409518;
         const safeLng = Number.isFinite(parseFloat(lng)) ? parseFloat(lng) : 115.188919;
-        const cleanExisting = String(existingImage || '');
-        const hasImg = cleanExisting.length > 0;
-        const imgSrc = hasImg ? (cleanExisting.startsWith('http') ? cleanExisting : storageBaseUrl + cleanExisting) : '';
         const card = document.createElement('div');
-        card.id = `stop-card-${idx}`;
+        card.id = `stop-card-${idx}`; card.setAttribute('data-stop-card', '');
         card.className = 'p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3';
+        const imgSrc = existingImage ? (String(existingImage).startsWith('http') ? existingImage : storageBaseUrl + String(existingImage).replace(/^storage\//, '')) : '';
         card.innerHTML = `
-            <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-extrabold text-teal-700 uppercase tracking-wider">Destinasi Wisata</span>
-                <button type="button" onclick="removeStop(${idx})" class="text-xs font-semibold text-red-600 hover:underline whitespace-nowrap">Hapus</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Tempat *</label>
-                    <input type="text" name="stops[${idx}][name]" value="${escapeHtml(name)}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500">
-                </div>
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Foto Destinasi ${hasImg ? '(Ganti Opsional)' : ''}</label>
-                    <input type="file" name="stops[${idx}][image]" accept="image/jpeg,image/png,image/webp" onchange="previewStopImage(this, ${idx})" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs">
-                </div>
-            </div>
-            <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Deskripsi Destinasi</label>
-                <textarea name="stops[${idx}][description]" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">${escapeHtml(description)}</textarea>
-            </div>
-            <input type="hidden" name="stops[${idx}][existing_image]" value="${escapeHtml(cleanExisting)}">
-            <div id="stop-img-preview-box-${idx}" class="${hasImg ? '' : 'hidden'} rounded-xl overflow-hidden border border-slate-200 h-36 max-w-xs bg-slate-100">
-                <img id="stop-img-preview-${idx}" src="${escapeHtml(imgSrc)}" alt="Preview Spot" class="w-full h-full object-cover">
-            </div>
-            <div class="flex gap-2">
-                <input type="text" id="search-${idx}" placeholder="Cari titik lokasi di peta..." onkeydown="if(event.key==='Enter'){event.preventDefault(); searchStopMap(${idx});}" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
-                <button type="button" onclick="searchStopMap(${idx})" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold whitespace-nowrap shrink-0">Cari Peta</button>
-            </div>
+            <div class="flex items-center gap-2 min-w-0"><span data-stop-label class="text-xs font-extrabold text-teal-700 uppercase tracking-wider shrink-0">Destinasi Wisata</span><span class="text-xs font-bold text-slate-800 truncate" data-stop-title-preview>${escapeHtml(name) || 'Belum diisi di Itinerary'}</span></div>
+            <input type="hidden" name="stops[${idx}][name]" data-stop-name-input value="${escapeHtml(name)}" required>
+            <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Foto Destinasi</label><input type="file" name="stops[${idx}][image]" accept="image/jpeg,image/png,image/webp" onchange="previewStopImage(this, ${idx})" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs"><input type="hidden" name="stops[${idx}][existing_image]" id="stop-existing-img-${idx}" value="${escapeHtml(existingImage ?? '')}"><input type="hidden" name="stops[${idx}][remove_image]" id="stop-remove-img-${idx}" value="0"></div>
+            <div id="stop-img-preview-box-${idx}" class="${imgSrc ? '' : 'hidden'} space-y-2 max-w-xs"><div class="rounded-xl overflow-hidden border border-slate-200 h-36 bg-slate-100"><img id="stop-img-preview-${idx}" src="${escapeHtml(imgSrc)}" alt="Preview Spot" class="w-full h-full object-cover"></div><button type="button" onclick="replaceStopImage(${idx})" class="px-3 py-1.5 rounded-lg border border-teal-200 bg-teal-50 text-teal-700 hover:bg-teal-100 text-xs font-semibold transition">Ganti Foto</button></div>
+            <div class="flex gap-2"><input type="text" id="search-${idx}" placeholder="Cari titik lokasi di peta..." onkeydown="if(event.key==='Enter'){event.preventDefault(); searchStopMap(${idx});}" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-teal-500"><button type="button" onclick="searchStopMap(${idx})" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold whitespace-nowrap shrink-0">Cari Peta</button></div>
             <div id="map-${idx}" class="w-full h-44 rounded-xl border border-slate-300 z-10"></div>
-            <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
-                <span id="coord-text-${idx}">Koordinat: ${safeLat.toFixed(6)}, ${safeLng.toFixed(6)}</span>
-                <a id="gmap-link-${idx}" href="https://www.google.com/maps?q=${safeLat},${safeLng}" target="_blank" class="font-bold text-sky-600 hover:underline whitespace-nowrap shrink-0">Buka di Google Maps &nearr;</a>
-            </div>
-            <input type="hidden" name="stops[${idx}][lat]" id="lat-${idx}" value="${safeLat}">
-            <input type="hidden" name="stops[${idx}][lng]" id="lng-${idx}" value="${safeLng}">
-        `;
+            <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500"><span id="coord-text-${idx}">Koordinat: ${safeLat.toFixed(6)}, ${safeLng.toFixed(6)}</span><a id="gmap-link-${idx}" href="https://www.google.com/maps?q=${safeLat},${safeLng}" target="_blank" class="font-bold text-sky-600 hover:underline whitespace-nowrap shrink-0">Buka di Google Maps &nearr;</a></div>
+            <input type="hidden" name="stops[${idx}][lat]" id="lat-${idx}" value="${safeLat}"><input type="hidden" name="stops[${idx}][lng]" id="lng-${idx}" value="${safeLng}">`;
         document.getElementById('stopsContainer').appendChild(card);
-        const map = L.map(`map-${idx}`).setView([safeLat, safeLng], 12);
+        refreshStopLabels();
+        const map = L.map(`map-${idx}`).setView([safeLat, safeLng], 11);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
         const marker = L.marker([safeLat, safeLng], { draggable: true }).addTo(map);
         function syncStopCoords(newLat, newLng) {
@@ -251,28 +274,72 @@
         map.on('click', e => { marker.setLatLng(e.latlng); syncStopCoords(e.latlng.lat, e.latlng.lng); });
         stopMaps[idx] = { map, marker, syncStopCoords };
     }
-    function removeStop(idx) {
-        if (document.querySelectorAll('#stopsContainer > div').length <= 1) return alert('Minimal harus ada 1 destinasi.');
-        stopMaps[idx]?.map.remove(); delete stopMaps[idx];
-        document.getElementById(`stop-card-${idx}`)?.remove();
-    }
     function searchStopMap(idx) {
-        const query = document.getElementById(`search-${idx}`).value;
-        if (!query) return;
-        fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query + ' Bali')}`)
-            .then(r => r.json()).then(data => {
-                if (data?.length) {
-                    const lat = parseFloat(data[0].lat), lon = parseFloat(data[0].lon);
-                    stopMaps[idx]?.map.setView([lat, lon], 14);
-                    stopMaps[idx]?.marker.setLatLng([lat, lon]);
-                    stopMaps[idx]?.syncStopCoords(lat, lon);
-                } else alert('Lokasi tidak ditemukan.');
-            }).catch(() => alert('Gagal memuat pencarian peta.'));
+        const query = document.getElementById(`search-${idx}`).value; if (!query) return;
+        fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query + ' Bali')}`).then(r => r.json()).then(data => {
+            if (data?.length) { const lat = parseFloat(data[0].lat), lon = parseFloat(data[0].lon); stopMaps[idx]?.map.setView([lat, lon], 14); stopMaps[idx]?.marker.setLatLng([lat, lon]); stopMaps[idx]?.syncStopCoords(lat, lon); }
+            else alert('Lokasi tidak ditemukan.');
+        }).catch(() => alert('Gagal memuat pencarian peta.'));
     }
-    const savedStops = @json(old('stops', $existingStops));
+    function syncStopsFromItinerary() {
+        const itRows = Array.from(document.querySelectorAll('[data-itinerary-list] [data-itinerary-row]'));
+        const titles = itRows.map(row => row.querySelector('input[name*="[title]"]')?.value?.trim() || '');
+        const desiredCount = Math.max(1, titles.length);
+        let stopCards = Array.from(document.querySelectorAll('#stopsContainer [data-stop-card]'));
+        while (stopCards.length < desiredCount) { addStop(''); stopCards = Array.from(document.querySelectorAll('#stopsContainer [data-stop-card]')); }
+        while (stopCards.length > desiredCount && stopCards.length > 1) { const last = stopCards.pop(); const idx = last.id.replace('stop-card-', ''); stopMaps[idx]?.map.remove(); delete stopMaps[idx]; last.remove(); }
+        stopCards.forEach((card, i) => {
+            const title = titles[i] || '';
+            const nameInput = card.querySelector('[data-stop-name-input]'), preview = card.querySelector('[data-stop-title-preview]');
+            if (nameInput) nameInput.value = title; if (preview) preview.textContent = title || 'Belum diisi di Itinerary';
+        });
+        refreshStopLabels();
+    }
+    function initItineraryRepeater() {
+        const box = document.querySelector('[data-itinerary-repeater]'); if (!box) return;
+        const list = box.querySelector('[data-itinerary-list]'), addBtn = box.querySelector('[data-itinerary-add]');
+        let counter = list.querySelectorAll('[data-itinerary-row]').length;
+        const renumber = () => list.querySelectorAll('[data-itinerary-row]').forEach((row, i) => { const l = row.querySelector('[data-itinerary-label]'); if (l) l.textContent = `Itinerary ${i + 1}`; });
+        addBtn?.addEventListener('click', () => {
+            const idx = counter++, row = document.createElement('div');
+            row.className = 'p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3'; row.setAttribute('data-itinerary-row', '');
+            row.innerHTML = `<div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold text-sky-700 uppercase tracking-wider" data-itinerary-label>Itinerary</span><button type="button" data-itinerary-remove class="text-xs font-semibold text-red-600 hover:underline whitespace-nowrap">Hapus</button></div><div><label class="block text-[11px] font-bold text-slate-600 mb-1">Judul Destinasi</label><input type="text" name="itinerary_items[${idx}][title]" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500"></div><div><label class="block text-[11px] font-bold text-slate-600 mb-1">Deskripsi Destinasi</label><textarea name="itinerary_items[${idx}][description]" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea></div>`;
+            list.appendChild(row); renumber(); syncStopsFromItinerary(); row.querySelector('input')?.focus();
+        });
+        list?.addEventListener('input', e => { if (e.target.matches('input[name*="[title]"]')) syncStopsFromItinerary(); });
+        list?.addEventListener('click', e => {
+            const btn = e.target.closest('[data-itinerary-remove]'); if (!btn) return;
+            const rows = list.querySelectorAll('[data-itinerary-row]'), row = btn.closest('[data-itinerary-row]');
+            if (rows.length > 1) { row.remove(); renumber(); } else if (row) row.querySelectorAll('input, textarea').forEach(el => el.value = '');
+            syncStopsFromItinerary();
+        });
+    }
+    function initPointRepeaters() {
+        document.querySelectorAll('[data-point-repeater]').forEach(box => {
+            const name = box.dataset.name, placeholder = box.dataset.placeholder || '', list = box.querySelector('[data-point-list]'), addBtn = box.querySelector('[data-point-add]');
+            const renumber = () => list.querySelectorAll('[data-point-row]').forEach((row, idx) => { const n = row.querySelector('[data-point-num]'); if (n) n.textContent = `${idx + 1}.`; });
+            addBtn?.addEventListener('click', () => {
+                const row = document.createElement('div'); row.className = 'flex items-center gap-2'; row.setAttribute('data-point-row', '');
+                row.innerHTML = `<span class="w-6 text-right text-xs font-bold text-slate-500 select-none" data-point-num></span><input type="text" name="${name}[]" placeholder="${escapeHtml(placeholder)}" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 transition"><button type="button" data-point-remove class="px-2.5 py-2 rounded-xl border border-rose-200 bg-white text-rose-600 hover:bg-rose-50 text-xs font-bold transition">&times;</button>`;
+                list.appendChild(row); renumber(); row.querySelector('input')?.focus();
+            });
+            list?.addEventListener('click', e => {
+                const btn = e.target.closest('[data-point-remove]'); if (!btn) return;
+                const rows = list.querySelectorAll('[data-point-row]'), row = btn.closest('[data-point-row]');
+                if (rows.length > 1) { row.remove(); renumber(); } else if (row) { const input = row.querySelector('input'); if (input) input.value = ''; }
+            });
+        });
+    }
     document.addEventListener('DOMContentLoaded', () => {
-        const list = Array.isArray(savedStops) && savedStops.length ? savedStops : [{}];
-        list.forEach(s => addStop(s.name || '', s.description || '', s.lat || -8.409518, s.lng || 115.188919, s.existing_image || s.image || ''));
+        const allowCheckbox = document.getElementById('allowUnderMinPax'), surchargeWrap = document.getElementById('surchargePercentWrap');
+        allowCheckbox?.addEventListener('change', () => surchargeWrap?.classList.toggle('hidden', !allowCheckbox.checked));
+        const oldStops = @json(old('stops', []));
+        const existingStops = @json($existingStops);
+        const stopsToRender = (Array.isArray(oldStops) && oldStops.length) ? oldStops : existingStops;
+        if (Array.isArray(stopsToRender) && stopsToRender.length) {
+            stopsToRender.forEach(s => addStop(s.name ?? '', s.lat ?? -8.409518, s.lng ?? 115.188919, s.existing_image ?? s.image ?? null));
+        } else addStop();
+        initItineraryRepeater(); initPointRepeaters(); syncStopsFromItinerary();
     });
 </script>
 @endsection

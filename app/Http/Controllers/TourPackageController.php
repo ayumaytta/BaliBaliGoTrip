@@ -12,7 +12,7 @@ class TourPackageController extends Controller
     {
         $setting = Setting::first();
 
-        $query = TourPackage::with('destination')
+        $query = TourPackage::with(['destination'])
             ->where(function ($q) {
                 $q->where('is_active', true)->orWhereNull('is_active');
             });
@@ -25,19 +25,25 @@ class TourPackageController extends Controller
             });
         }
 
-        $allPackages = $query->latest()->get();
+        if ($type = $request->query('type')) {
+            if (in_array($type, ['tour', 'activity'], true)) {
+                $query->where(function ($q) use ($type) {
+                    if ($type === 'tour') {
+                        $q->where('type', 'tour')->orWhereNull('type');
+                    } else {
+                        $q->where('type', 'activity');
+                    }
+                });
+            }
+        }
 
-        $baliTourPackages = $allPackages->filter(
-            fn ($item) => ($item->type ?? 'tour') !== 'activity'
-        )->values();
-
-        $baliActivities = $allPackages->filter(
-            fn ($item) => ($item->type ?? 'tour') === 'activity'
-        )->values();
+        $packages = $query->latest()->get();
+        $baliTourPackages = $packages->filter(fn ($p) => ($p->type ?? 'tour') !== 'activity')->values();
+        $baliActivities = $packages->filter(fn ($p) => ($p->type ?? 'tour') === 'activity')->values();
 
         return view('packages.index', compact(
             'setting',
-            'allPackages',
+            'packages',
             'baliTourPackages',
             'baliActivities'
         ));
@@ -47,7 +53,7 @@ class TourPackageController extends Controller
     {
         $setting = Setting::first();
 
-        $package = TourPackage::with('destination')
+        $package = TourPackage::with(['destination'])
             ->where('slug', $slug)
             ->orWhere('id', $slug)
             ->firstOrFail();

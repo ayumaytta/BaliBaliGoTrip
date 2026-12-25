@@ -1,15 +1,18 @@
 @extends('admin.layouts.app')
 
-@section('content')
 @php
     $activeType = $type ?? request('type', 'tour');
     $isActivity = $activeType === 'activity';
+    $pageTitle = $isActivity ? 'Bali Activities' : 'Bali Tour Package';
 @endphp
 
+@section('title', $pageTitle)
+
+@section('content')
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
     <div class="min-w-0">
         <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            {{ $isActivity ? 'Bali Activities' : 'Bali Tour Package' }}
+            {{ $pageTitle }}
         </h1>
         <p class="text-sm text-slate-500 mt-1">
             {{ $isActivity ? 'Kelola aktivitas wisata yang tampil di halaman tourist.' : 'Kelola paket tour Bali yang tampil di halaman tourist.' }}
@@ -57,15 +60,21 @@
             <tbody class="divide-y divide-slate-100 text-sm">
                 @forelse($packages as $package)
                     @php
-                        $thumbSrc = $package->image
-                            ? (\Illuminate\Support\Str::startsWith($package->image, ['http://', 'https://']) ? $package->image : asset('storage/' . $package->image))
-                            : 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=300&q=80';
+                        $rawImg = $package->image ?? null;
+                        if ($rawImg && \Illuminate\Support\Str::startsWith($rawImg, ['http://', 'https://'])) {
+                            $thumbSrc = $rawImg;
+                        } elseif ($rawImg) {
+                            $cleanImg = ltrim(preg_replace('#^storage/#', '', $rawImg), '/');
+                            $thumbSrc = asset('storage/' . $cleanImg);
+                        } else {
+                            $thumbSrc = 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=300&q=80';
+                        }
 
                         $stopsNames = is_array($package->destination_stops)
                             ? collect($package->destination_stops)->pluck('name')->filter()->implode(', ')
                             : '';
                         $destLabel = $package->custom_destinations
-                            ?: ($stopsNames ?: ($package->destination->name ?? '-'));
+                            ?: ($stopsNames ?: (optional($package->destination)->name ?? '-'));
                     @endphp
                     <tr class="hover:bg-slate-50/80 transition">
                         <td class="py-4 px-6">
@@ -111,12 +120,18 @@
                 @empty
                     <tr>
                         <td colspan="6" class="py-10 px-6 text-center text-slate-400">
-                            Belum ada {{ $isActivity ? 'Bali Activities' : 'Bali Tour Package' }}.
+                            Belum ada {{ $pageTitle }}.
                         </td>
                     </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
+
+    @if(method_exists($packages, 'hasPages') && $packages->hasPages())
+        <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/50">
+            {{ $packages->links() }}
+        </div>
+    @endif
 </div>
 @endsection

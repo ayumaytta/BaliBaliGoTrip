@@ -20,7 +20,7 @@
                 <tr class="bg-slate-50 border-b border-slate-200/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     <th class="py-3.5 px-6">Pemesan</th>
                     <th class="py-3.5 px-6">Paket Tour</th>
-                    <th class="py-3.5 px-6">Jadwal & Peserta</th>
+                    <th class="py-3.5 px-6">Jadwal &amp; Peserta</th>
                     <th class="py-3.5 px-6">Total Harga</th>
                     <th class="py-3.5 px-6">Status</th>
                     <th class="py-3.5 px-6 text-right">Aksi</th>
@@ -28,12 +28,25 @@
             </thead>
             <tbody class="divide-y divide-slate-100 text-sm">
                 @forelse($bookings as $booking)
+                    @php
+                        $pkg = $booking->tourPackage;
+                        $minPax = max(1, (int) ($pkg->min_pax ?? 1));
+                        $isUnderMinPax = $pkg && (bool) ($pkg->allow_under_min_pax ?? false) && ((int) $booking->participants < $minPax);
+                        $surchargePct = (int) ($pkg->under_min_pax_surcharge_percent ?? 0);
+                    @endphp
                     <tr class="hover:bg-slate-50/80 transition">
                         <td class="py-4 px-6">
                             <span class="font-bold text-slate-900 block">{{ $booking->name }}</span>
                             <span class="text-xs text-slate-500 block">{{ $booking->phone }} {{ $booking->country ? '• '.$booking->country : '' }}</span>
                         </td>
-                        <td class="py-4 px-6 font-medium text-slate-700">{{ $booking->tourPackage->title ?? '-' }}</td>
+                        <td class="py-4 px-6 font-medium text-slate-700">
+                            <span class="block">{{ $pkg->title ?? '-' }}</span>
+                            @if($isUnderMinPax)
+                                <span class="inline-flex items-center mt-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                    Under Min. Pax (+{{ $surchargePct }}%)
+                                </span>
+                            @endif
+                        </td>
                         <td class="py-4 px-6 text-xs text-slate-600">
                             <span class="font-semibold block">{{ \Carbon\Carbon::parse($booking->tour_date)->format('d M Y') }}</span>
                             <span>{{ $booking->participants }} orang</span>

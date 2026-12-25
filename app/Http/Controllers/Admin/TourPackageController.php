@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\TourPackage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class TourPackageController extends Controller
 {
@@ -42,6 +43,8 @@ class TourPackageController extends Controller
 
     public function store(Request $request)
     {
+        $this->mergeItineraryFallbackToStops($request);
+
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'type' => ['required', 'in:tour,activity'],
@@ -49,13 +52,22 @@ class TourPackageController extends Controller
             'price' => ['required', 'numeric', 'min:0'],
             'child_price' => ['nullable', 'numeric', 'min:0'],
             'min_pax' => ['required', 'integer', 'min:1'],
+            'allow_under_min_pax' => ['nullable', 'boolean'],
+            'under_min_pax_surcharge_percent' => ['nullable', 'integer', 'min:0', 'max:300'],
             'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'description' => ['required', 'string'],
             'itinerary_text' => ['nullable', 'string'],
-            'included' => ['nullable', 'string'],
-            'excluded' => ['nullable', 'string'],
-            'what_to_bring' => ['nullable', 'string'],
-            'good_to_know' => ['nullable', 'string'],
+            'itinerary_items' => ['nullable', 'array'],
+            'itinerary_items.*.title' => ['nullable', 'string', 'max:255'],
+            'itinerary_items.*.description' => ['nullable', 'string'],
+            'included' => ['nullable'],
+            'included.*' => ['nullable', 'string', 'max:500'],
+            'excluded' => ['nullable'],
+            'excluded.*' => ['nullable', 'string', 'max:500'],
+            'what_to_bring' => ['nullable'],
+            'what_to_bring.*' => ['nullable', 'string', 'max:500'],
+            'good_to_know' => ['nullable'],
+            'good_to_know.*' => ['nullable', 'string', 'max:500'],
             'terms_payment' => ['nullable', 'string'],
             'terms_conditions' => ['nullable', 'string'],
             'stops' => ['required', 'array', 'min:1'],
@@ -88,9 +100,15 @@ class TourPackageController extends Controller
         }
 
         $type = $validated['type'];
+        $slug = $this->generateUniqueSlug($validated['title']);
+        $allowUnderMinPax = $request->boolean('allow_under_min_pax');
+        $surchargePercent = $allowUnderMinPax
+            ? (int) ($validated['under_min_pax_surcharge_percent'] ?? 50)
+            : null;
 
         TourPackage::create([
             'title' => $validated['title'],
+            'slug' => $slug,
             'type' => $type,
             'category' => $type === 'activity' ? 'Bali Activities' : 'Bali Tour Package',
             'badge' => null,
@@ -98,16 +116,18 @@ class TourPackageController extends Controller
             'price' => $validated['price'],
             'child_price' => $validated['child_price'] ?? null,
             'min_pax' => $validated['min_pax'],
+            'allow_under_min_pax' => $allowUnderMinPax,
+            'under_min_pax_surcharge_percent' => $surchargePercent,
             'image' => $imagePath,
             'extra_images' => $extraImages,
             'destination_stops' => $stops,
             'custom_destinations' => collect($stops)->pluck('name')->filter()->implode(', '),
             'description' => $validated['description'],
-            'itinerary_text' => $validated['itinerary_text'] ?? null,
-            'included' => $validated['included'] ?? null,
-            'excluded' => $validated['excluded'] ?? null,
-            'what_to_bring' => $validated['what_to_bring'] ?? null,
-            'good_to_know' => $validated['good_to_know'] ?? null,
+            'itinerary_text' => $this->encodeItineraryField($request),
+            'included' => $this->encodePointField($request, 'included'),
+            'excluded' => $this->encodePointField($request, 'excluded'),
+            'what_to_bring' => $this->encodePointField($request, 'what_to_bring'),
+            'good_to_know' => $this->encodePointField($request, 'good_to_know'),
             'terms_payment' => $validated['terms_payment'] ?? null,
             'terms_conditions' => $validated['terms_conditions'] ?? null,
             'is_active' => $request->boolean('is_active'),
@@ -125,6 +145,8 @@ class TourPackageController extends Controller
 
     public function update(Request $request, TourPackage $tourPackage)
     {
+        $this->mergeItineraryFallbackToStops($request);
+
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'type' => ['required', 'in:tour,activity'],
@@ -132,13 +154,23 @@ class TourPackageController extends Controller
             'price' => ['required', 'numeric', 'min:0'],
             'child_price' => ['nullable', 'numeric', 'min:0'],
             'min_pax' => ['required', 'integer', 'min:1'],
+            'allow_under_min_pax' => ['nullable', 'boolean'],
+            'under_min_pax_surcharge_percent' => ['nullable', 'integer', 'min:0', 'max:300'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'remove_image' => ['nullable', 'boolean'],
             'description' => ['required', 'string'],
             'itinerary_text' => ['nullable', 'string'],
-            'included' => ['nullable', 'string'],
-            'excluded' => ['nullable', 'string'],
-            'what_to_bring' => ['nullable', 'string'],
-            'good_to_know' => ['nullable', 'string'],
+            'itinerary_items' => ['nullable', 'array'],
+            'itinerary_items.*.title' => ['nullable', 'string', 'max:255'],
+            'itinerary_items.*.description' => ['nullable', 'string'],
+            'included' => ['nullable'],
+            'included.*' => ['nullable', 'string', 'max:500'],
+            'excluded' => ['nullable'],
+            'excluded.*' => ['nullable', 'string', 'max:500'],
+            'what_to_bring' => ['nullable'],
+            'what_to_bring.*' => ['nullable', 'string', 'max:500'],
+            'good_to_know' => ['nullable'],
+            'good_to_know.*' => ['nullable', 'string', 'max:500'],
             'terms_payment' => ['nullable', 'string'],
             'terms_conditions' => ['nullable', 'string'],
             'stops' => ['required', 'array', 'min:1'],
@@ -147,12 +179,35 @@ class TourPackageController extends Controller
             'stops.*.lat' => ['nullable', 'numeric'],
             'stops.*.lng' => ['nullable', 'numeric'],
             'stops.*.existing_image' => ['nullable', 'string'],
+            'stops.*.remove_image' => ['nullable', 'boolean'],
             'stops.*.image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'is_active' => ['nullable', 'boolean'],
         ]);
 
+        $hasNewMain = $request->hasFile('image');
+        $removeMain = $request->boolean('remove_image');
+        if (($removeMain || (! $tourPackage->image && ! $hasNewMain)) && ! $hasNewMain) {
+            return back()
+                ->withInput()
+                ->withErrors(['image' => 'Foto sampul tidak boleh kosong. Klik Ganti Foto untuk memilih foto baru.']);
+        }
+
+        $stopErrors = [];
+        foreach ($request->input('stops', []) as $idx => $stop) {
+            $removed = filter_var($stop['remove_image'] ?? false, FILTER_VALIDATE_BOOLEAN);
+            $existing = $stop['existing_image'] ?? null;
+            $hasNew = $request->hasFile("stops.$idx.image");
+
+            if (($removed || (! $existing && ! $hasNew)) && ! $hasNew) {
+                $stopErrors["stops.$idx.image"] = 'Foto destinasi tidak boleh kosong. Klik Ganti Foto untuk memilih foto baru.';
+            }
+        }
+        if (! empty($stopErrors)) {
+            return back()->withInput()->withErrors($stopErrors);
+        }
+
         $imagePath = $tourPackage->image;
-        if ($request->hasFile('image')) {
+        if ($hasNewMain) {
             if ($imagePath && ! str_starts_with($imagePath, 'http')) {
                 Storage::disk('public')->delete($imagePath);
             }
@@ -163,6 +218,7 @@ class TourPackageController extends Controller
         $extraImages = [];
         foreach ($request->input('stops', []) as $idx => $stop) {
             $stopImage = $stop['existing_image'] ?? null;
+
             if ($request->hasFile("stops.$idx.image")) {
                 if ($stopImage && ! str_starts_with($stopImage, 'http')) {
                     Storage::disk('public')->delete($stopImage);
@@ -184,9 +240,19 @@ class TourPackageController extends Controller
         }
 
         $type = $validated['type'];
+        $slug = $tourPackage->slug;
+        if (! $slug || $tourPackage->title !== $validated['title']) {
+            $slug = $this->generateUniqueSlug($validated['title'], $tourPackage->id);
+        }
+
+        $allowUnderMinPax = $request->boolean('allow_under_min_pax');
+        $surchargePercent = $allowUnderMinPax
+            ? (int) ($validated['under_min_pax_surcharge_percent'] ?? 50)
+            : null;
 
         $tourPackage->update([
             'title' => $validated['title'],
+            'slug' => $slug,
             'type' => $type,
             'category' => $type === 'activity' ? 'Bali Activities' : 'Bali Tour Package',
             'badge' => null,
@@ -194,16 +260,18 @@ class TourPackageController extends Controller
             'price' => $validated['price'],
             'child_price' => $validated['child_price'] ?? null,
             'min_pax' => $validated['min_pax'],
+            'allow_under_min_pax' => $allowUnderMinPax,
+            'under_min_pax_surcharge_percent' => $surchargePercent,
             'image' => $imagePath,
             'extra_images' => $extraImages,
             'destination_stops' => $stops,
             'custom_destinations' => collect($stops)->pluck('name')->filter()->implode(', '),
             'description' => $validated['description'],
-            'itinerary_text' => $validated['itinerary_text'] ?? null,
-            'included' => $validated['included'] ?? null,
-            'excluded' => $validated['excluded'] ?? null,
-            'what_to_bring' => $validated['what_to_bring'] ?? null,
-            'good_to_know' => $validated['good_to_know'] ?? null,
+            'itinerary_text' => $this->encodeItineraryField($request),
+            'included' => $this->encodePointField($request, 'included'),
+            'excluded' => $this->encodePointField($request, 'excluded'),
+            'what_to_bring' => $this->encodePointField($request, 'what_to_bring'),
+            'good_to_know' => $this->encodePointField($request, 'good_to_know'),
             'terms_payment' => $validated['terms_payment'] ?? null,
             'terms_conditions' => $validated['terms_conditions'] ?? null,
             'is_active' => $request->boolean('is_active'),
@@ -222,5 +290,77 @@ class TourPackageController extends Controller
         return redirect()
             ->route('tour-packages.index', ['type' => $type])
             ->with('success', 'Paket berhasil dihapus.');
+    }
+
+    private function generateUniqueSlug(string $title, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($title);
+        if ($base === '') {
+            $base = 'paket';
+        }
+
+        $slug = $base;
+        $counter = 2;
+
+        while (
+            TourPackage::query()
+                ->where('slug', $slug)
+                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->exists()
+        ) {
+            $slug = "{$base}-{$counter}";
+            $counter++;
+        }
+
+        return $slug;
+    }
+
+    private function mergeItineraryFallbackToStops(Request $request): void
+    {
+        if ($request->has('stops')) {
+            return;
+        }
+
+        $items = collect($request->input('itinerary_items', []))
+            ->map(fn ($row) => trim((string) (is_array($row) ? ($row['title'] ?? '') : '')))
+            ->filter()
+            ->values();
+
+        if ($items->isNotEmpty()) {
+            $request->merge([
+                'stops' => $items->map(fn ($title) => [
+                    'name' => $title,
+                    'lat' => -8.409518,
+                    'lng' => 115.188919,
+                ])->all(),
+            ]);
+        }
+    }
+
+    private function encodeItineraryField(Request $request): ?string
+    {
+        if ($request->has('itinerary_items')) {
+            $items = collect($request->input('itinerary_items', []))
+                ->map(fn ($row) => [
+                    'title' => trim((string) (is_array($row) ? ($row['title'] ?? '') : '')),
+                    'description' => trim((string) (is_array($row) ? ($row['description'] ?? '') : '')),
+                ])
+                ->filter(fn ($row) => $row['title'] !== '' || $row['description'] !== '')
+                ->values()
+                ->all();
+
+            return count($items) > 0 ? json_encode($items, JSON_UNESCAPED_UNICODE) : null;
+        }
+
+        $raw = $request->input('itinerary_text');
+
+        return is_string($raw) && trim($raw) !== '' ? $raw : null;
+    }
+
+    private function encodePointField(Request $request, string $field): ?string
+    {
+        $items = TourPackage::parsePointList($request->input($field));
+
+        return count($items) > 0 ? json_encode($items, JSON_UNESCAPED_UNICODE) : null;
     }
 }

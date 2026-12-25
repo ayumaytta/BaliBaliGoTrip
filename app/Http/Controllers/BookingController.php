@@ -58,7 +58,12 @@ class BookingController extends Controller
     {
         $package = TourPackage::where('slug', $slug)->where('is_active', true)->firstOrFail();
 
-        $minPax     = max(1, (int) ($package->min_pax ?? 1));
+        $minPax           = max(1, (int) ($package->min_pax ?? 1));
+        $allowUnderMinPax = (bool) ($package->allow_under_min_pax ?? false);
+        $surchargePercent = $allowUnderMinPax
+            ? max(0, (int) ($package->under_min_pax_surcharge_percent ?? 50))
+            : 0;
+
         $adultPrice = (int) $package->price;
         $childPrice = !is_null($package->child_price) ? (int) $package->child_price : $adultPrice;
 
@@ -68,18 +73,23 @@ class BookingController extends Controller
             'email'           => 'nullable|email',
             'country'         => 'nullable|string|max:100',
             'tour_date'       => 'required|date',
-            'adults'          => 'nullable|integer|min:1',
+            'adults'          => 'nullable|integer|min:0',
             'children'        => 'nullable|integer|min:0',
             'participants'    => 'nullable|integer|min:1',
             'special_request' => 'nullable|string',
         ]);
 
-        // Ambil jumlah Adult & Child (fallback ke participants jika form lama)
         $adults   = $request->filled('adults') ? (int) $request->adults : (int) ($request->participants ?? 1);
         $children = (int) ($request->children ?? 0);
         $totalPax = $adults + $children;
 
-        if ($totalPax < $minPax) {
+        if ($totalPax < 1) {
+            return back()
+                ->withErrors(['adults' => 'Please select at least 1 participant.'])
+                ->withInput();
+        }
+
+        if ($totalPax < $minPax && !$allowUnderMinPax) {
             return back()
                 ->withErrors(['adults' => "Minimum booking for this package is {$minPax} pax (total Adult + Child)."])
                 ->withInput();
@@ -87,7 +97,16 @@ class BookingController extends Controller
 
         $this->syncTouristProfile($request);
 
-        $totalPrice = ($adults * $adultPrice) + ($children * $childPrice);
+        $basePrice       = ($adults * $adultPrice) + ($children * $childPrice);
+        $needsSurcharge  = $allowUnderMinPax && $totalPax < $minPax;
+        $surchargeAmount = $needsSurcharge ? (int) round($adultPrice * ($surchargePercent / 100)) : 0;
+        $totalPrice      = $basePrice + $surchargeAmount;
+
+        $specialRequestNote = trim((string) ($request->special_request ?? ''));
+        if ($needsSurcharge) {
+            $surchargeNote = "[Under Min. Pax Surcharge +{$surchargePercent}%: IDR " . number_format($surchargeAmount, 0, ',', '.') . "]";
+            $specialRequestNote = $specialRequestNote !== '' ? "{$specialRequestNote} | {$surchargeNote}" : $surchargeNote;
+        }
 
         $booking = Booking::create([
             'tour_package_id' => $package->id,
@@ -99,7 +118,7 @@ class BookingController extends Controller
             'participants'    => $totalPax,
             'adults'          => $adults,
             'children'        => $children,
-            'special_request' => $request->special_request,
+            'special_request' => $specialRequestNote !== '' ? $specialRequestNote : null,
             'total_price'     => $totalPrice,
             'status'          => 'Pending',
         ]);
@@ -108,6 +127,9 @@ class BookingController extends Controller
         $siteName = $setting->site_name ?? 'Bali Bali Go Trip';
 
         $paxDetail = "{$adults} Adult(s)" . ($children > 0 ? ", {$children} Child(ren)" : "") . " (Total: {$totalPax} pax)";
+        $surchargeLine = $needsSurcharge
+            ? "Under Min. Pax Surcharge (+{$surchargePercent}%): IDR " . number_format($surchargeAmount, 0, ',', '.') . "\n"
+            : "";
 
         $emailBody = "New Tour Package Booking (#{$booking->id}) on {$siteName}\n\n"
                    . "Package: {$package->title}\n"
@@ -116,8 +138,9 @@ class BookingController extends Controller
                    . "Country: " . ($request->country ?? '-') . "\n"
                    . "Tour Date: {$request->tour_date}\n"
                    . "Participants: {$paxDetail}\n"
+                   . $surchargeLine
                    . "Total Price: IDR " . number_format($totalPrice, 0, ',', '.') . "\n"
-                   . "Special Request: " . ($request->special_request ?? '-');
+                   . "Special Request: " . ($specialRequestNote !== '' ? $specialRequestNote : '-');
 
         $this->sendAdminEmailNotification($setting, "[New Booking #{$booking->id}] {$package->title}", $emailBody);
 
@@ -132,8 +155,9 @@ class BookingController extends Controller
                  . "• *Name:* {$request->name}\n"
                  . "• *Tour Date:* {$request->tour_date}\n"
                  . "• *Participants:* {$paxDetail}\n"
+                 . ($needsSurcharge ? "• *Under Min. Pax Surcharge (+{$surchargePercent}%):* IDR " . number_format($surchargeAmount, 0, ',', '.') . "\n" : "")
                  . "• *Total Price:* IDR " . number_format($totalPrice, 0, ',', '.') . "\n"
-                 . ($request->special_request ? "• *Special Request:* {$request->special_request}\n" : "")
+                 . ($specialRequestNote !== '' ? "• *Special Request:* {$specialRequestNote}\n" : "")
                  . "\nPlease confirm my reservation. Thank you!";
 
         return redirect()->away("https://wa.me/{$waNumber}?text=" . urlencode($message));
