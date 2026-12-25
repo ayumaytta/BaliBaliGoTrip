@@ -60,6 +60,10 @@ class TourPackageController extends Controller
             'itinerary_items' => ['nullable', 'array'],
             'itinerary_items.*.title' => ['nullable', 'string', 'max:255'],
             'itinerary_items.*.description' => ['nullable', 'string'],
+            'schedule_items' => ['nullable', 'array'],
+            'schedule_items.*.time' => ['nullable', 'string', 'max:100'],
+            'schedule_items.*.activity' => ['nullable', 'string', 'max:1000'],
+            'schedule_note' => ['nullable', 'string', 'max:2000'],
             'included' => ['nullable'],
             'included.*' => ['nullable', 'string', 'max:500'],
             'excluded' => ['nullable'],
@@ -105,6 +109,7 @@ class TourPackageController extends Controller
         $surchargePercent = $allowUnderMinPax
             ? (int) ($validated['under_min_pax_surcharge_percent'] ?? 50)
             : null;
+        $scheduleNote = trim((string) ($validated['schedule_note'] ?? ''));
 
         TourPackage::create([
             'title' => $validated['title'],
@@ -124,6 +129,8 @@ class TourPackageController extends Controller
             'custom_destinations' => collect($stops)->pluck('name')->filter()->implode(', '),
             'description' => $validated['description'],
             'itinerary_text' => $this->encodeItineraryField($request),
+            'schedule_items' => $this->buildScheduleItems($request),
+            'schedule_note' => $scheduleNote !== '' ? $scheduleNote : null,
             'included' => $this->encodePointField($request, 'included'),
             'excluded' => $this->encodePointField($request, 'excluded'),
             'what_to_bring' => $this->encodePointField($request, 'what_to_bring'),
@@ -163,6 +170,10 @@ class TourPackageController extends Controller
             'itinerary_items' => ['nullable', 'array'],
             'itinerary_items.*.title' => ['nullable', 'string', 'max:255'],
             'itinerary_items.*.description' => ['nullable', 'string'],
+            'schedule_items' => ['nullable', 'array'],
+            'schedule_items.*.time' => ['nullable', 'string', 'max:100'],
+            'schedule_items.*.activity' => ['nullable', 'string', 'max:1000'],
+            'schedule_note' => ['nullable', 'string', 'max:2000'],
             'included' => ['nullable'],
             'included.*' => ['nullable', 'string', 'max:500'],
             'excluded' => ['nullable'],
@@ -249,6 +260,7 @@ class TourPackageController extends Controller
         $surchargePercent = $allowUnderMinPax
             ? (int) ($validated['under_min_pax_surcharge_percent'] ?? 50)
             : null;
+        $scheduleNote = trim((string) ($validated['schedule_note'] ?? ''));
 
         $tourPackage->update([
             'title' => $validated['title'],
@@ -268,6 +280,8 @@ class TourPackageController extends Controller
             'custom_destinations' => collect($stops)->pluck('name')->filter()->implode(', '),
             'description' => $validated['description'],
             'itinerary_text' => $this->encodeItineraryField($request),
+            'schedule_items' => $this->buildScheduleItems($request),
+            'schedule_note' => $scheduleNote !== '' ? $scheduleNote : null,
             'included' => $this->encodePointField($request, 'included'),
             'excluded' => $this->encodePointField($request, 'excluded'),
             'what_to_bring' => $this->encodePointField($request, 'what_to_bring'),
@@ -355,6 +369,33 @@ class TourPackageController extends Controller
         $raw = $request->input('itinerary_text');
 
         return is_string($raw) && trim($raw) !== '' ? $raw : null;
+    }
+
+    private function buildScheduleItems(Request $request): ?array
+    {
+        $items = collect($request->input('schedule_items', []))
+            ->map(function ($row) {
+                if (! is_array($row)) {
+                    return null;
+                }
+
+                $time = trim((string) ($row['time'] ?? ''));
+                $activity = trim((string) ($row['activity'] ?? ''));
+
+                if ($time === '' && $activity === '') {
+                    return null;
+                }
+
+                return [
+                    'time' => $time,
+                    'activity' => $activity,
+                ];
+            })
+            ->filter()
+            ->values()
+            ->all();
+
+        return count($items) > 0 ? $items : null;
     }
 
     private function encodePointField(Request $request, string $field): ?string

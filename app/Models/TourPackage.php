@@ -25,6 +25,8 @@ class TourPackage extends Model
         'extra_images',
         'description',
         'itinerary_text',
+        'schedule_items',
+        'schedule_note',
         'badge',
         'rating',
         'total_reviews',
@@ -44,6 +46,7 @@ class TourPackage extends Model
         'under_min_pax_surcharge_percent' => 'integer',
         'destination_stops' => 'array',
         'extra_images' => 'array',
+        'schedule_items' => 'array',
     ];
 
     public function destination(): BelongsTo

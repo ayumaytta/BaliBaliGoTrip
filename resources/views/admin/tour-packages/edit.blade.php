@@ -47,6 +47,24 @@
         $itineraryRows = [['title' => '', 'description' => '']];
     }
 
+    $rawSchedule = old('schedule_items');
+    if (! is_array($rawSchedule)) {
+        $sourceSchedule = $tourPackage->schedule_items;
+        $decodedSchedule = is_string($sourceSchedule) ? json_decode($sourceSchedule, true) : (is_array($sourceSchedule) ? $sourceSchedule : null);
+        $rawSchedule = is_array($decodedSchedule) ? $decodedSchedule : [];
+    }
+    $scheduleRows = collect($rawSchedule)
+        ->map(fn ($r) => [
+            'time' => (string) (is_array($r) ? ($r['time'] ?? '') : ''),
+            'activity' => (string) (is_array($r) ? ($r['activity'] ?? '') : ''),
+        ])
+        ->filter(fn ($r) => $r['time'] !== '' || $r['activity'] !== '')
+        ->values()
+        ->all();
+    if (count($scheduleRows) === 0) {
+        $scheduleRows = [['time' => '', 'activity' => '']];
+    }
+
     $mainImageSrc = $tourPackage->image
         ? (\Illuminate\Support\Str::startsWith($tourPackage->image, ['http://', 'https://'])
             ? $tourPackage->image
@@ -176,6 +194,35 @@
                             </div>
                         </div>
                     @endforeach
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 space-y-3" data-schedule-repeater>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Full Day Tour Schedule <span class="text-slate-400 font-normal normal-case">(Opsional)</span></label>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Contoh: 06:00 — Pickup from your hotel, 08:30 – 11:30 — Visit Pura Lempuyang.</p>
+                    </div>
+                    <button type="button" data-schedule-add class="px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 text-xs font-bold transition whitespace-nowrap shrink-0">+ Tambah Jadwal</button>
+                </div>
+                <div class="space-y-2.5" data-schedule-list>
+                    @foreach ($scheduleRows as $i => $row)
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 p-3 rounded-2xl border border-slate-200 bg-slate-50/70 items-start" data-schedule-row>
+                            <div class="sm:col-span-4">
+                                <input type="text" name="schedule_items[{{ $i }}][time]" value="{{ $row['time'] }}" placeholder="06:00 - 08:30" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            </div>
+                            <div class="sm:col-span-7">
+                                <input type="text" name="schedule_items[{{ $i }}][activity]" value="{{ $row['activity'] }}" placeholder="Aktivitas / keterangan jadwal" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            </div>
+                            <div class="sm:col-span-1 flex sm:justify-end pt-1">
+                                <button type="button" data-schedule-remove class="text-xs font-semibold text-red-600 hover:underline whitespace-nowrap">Hapus</button>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Schedule Note <span class="text-slate-400 font-normal normal-case">(Opsional)</span></label>
+                    <textarea name="schedule_note" rows="2" placeholder="Contoh: Pickup times may vary slightly depending on your location." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">{{ old('schedule_note', $tourPackage->schedule_note) }}</textarea>
                 </div>
             </div>
 
@@ -314,6 +361,24 @@
             syncStopsFromItinerary();
         });
     }
+    function initScheduleRepeater() {
+        const box = document.querySelector('[data-schedule-repeater]'); if (!box) return;
+        const list = box.querySelector('[data-schedule-list]'), addBtn = box.querySelector('[data-schedule-add]');
+        let counter = list.querySelectorAll('[data-schedule-row]').length;
+        addBtn?.addEventListener('click', () => {
+            const idx = counter++, row = document.createElement('div');
+            row.className = 'grid grid-cols-1 sm:grid-cols-12 gap-2.5 p-3 rounded-2xl border border-slate-200 bg-slate-50/70 items-start';
+            row.setAttribute('data-schedule-row', '');
+            row.innerHTML = `<div class="sm:col-span-4"><input type="text" name="schedule_items[${idx}][time]" placeholder="06:00 - 08:30" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"></div><div class="sm:col-span-7"><input type="text" name="schedule_items[${idx}][activity]" placeholder="Aktivitas / keterangan jadwal" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"></div><div class="sm:col-span-1 flex sm:justify-end pt-1"><button type="button" data-schedule-remove class="text-xs font-semibold text-red-600 hover:underline whitespace-nowrap">Hapus</button></div>`;
+            list.appendChild(row); row.querySelector('input')?.focus();
+        });
+        list?.addEventListener('click', e => {
+            const btn = e.target.closest('[data-schedule-remove]'); if (!btn) return;
+            const rows = list.querySelectorAll('[data-schedule-row]'), row = btn.closest('[data-schedule-row]');
+            if (rows.length > 1) row.remove();
+            else if (row) row.querySelectorAll('input').forEach(el => el.value = '');
+        });
+    }
     function initPointRepeaters() {
         document.querySelectorAll('[data-point-repeater]').forEach(box => {
             const name = box.dataset.name, placeholder = box.dataset.placeholder || '', list = box.querySelector('[data-point-list]'), addBtn = box.querySelector('[data-point-add]');
@@ -339,7 +404,7 @@
         if (Array.isArray(stopsToRender) && stopsToRender.length) {
             stopsToRender.forEach(s => addStop(s.name ?? '', s.lat ?? -8.409518, s.lng ?? 115.188919, s.existing_image ?? s.image ?? null));
         } else addStop();
-        initItineraryRepeater(); initPointRepeaters(); syncStopsFromItinerary();
+        initItineraryRepeater(); initScheduleRepeater(); initPointRepeaters(); syncStopsFromItinerary();
     });
 </script>
 @endsection

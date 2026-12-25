@@ -81,6 +81,19 @@
             ->filter(fn ($row) => $row['title'] !== '' || $row['description'] !== '')
             ->values();
 
+        $rawSchedule = $package->schedule_items ?? [];
+        if (is_string($rawSchedule)) {
+            $decodedSchedule = json_decode($rawSchedule, true);
+            $rawSchedule = json_last_error() === JSON_ERROR_NONE && is_array($decodedSchedule) ? $decodedSchedule : [];
+        }
+        $scheduleItems = collect($rawSchedule)
+            ->map(fn ($row) => [
+                'time' => trim((string) (is_array($row) ? ($row['time'] ?? '') : '')),
+                'activity' => trim((string) (is_array($row) ? ($row['activity'] ?? '') : '')),
+            ])
+            ->filter(fn ($row) => $row['time'] !== '' || $row['activity'] !== '')
+            ->values();
+
         $normalizePoints = function ($raw) {
             if (is_array($raw)) {
                 return collect($raw)
@@ -200,6 +213,9 @@
                     @endif
                     <a href="#information" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 transition whitespace-nowrap shrink-0">Information</a>
                     <a href="#itinerary" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 transition whitespace-nowrap shrink-0">Itinerary</a>
+                    @if ($scheduleItems->count() > 0 || !empty($package->schedule_note))
+                        <a href="#schedule" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 transition whitespace-nowrap shrink-0">Schedule</a>
+                    @endif
                     @if ($mapStops->count() > 0)
                         <a href="#maps" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 transition whitespace-nowrap shrink-0">Maps</a>
                     @endif
@@ -307,6 +323,42 @@
                     <p class="text-sm text-slate-400">Itinerary details will be updated soon.</p>
                 @endif
             </section>
+
+            @if ($scheduleItems->count() > 0 || !empty($package->schedule_note))
+                <section id="schedule" class="scroll-mt-24 bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-5 sm:p-8 shadow-sm space-y-5">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-widest text-teal-600">Time Table</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Full Day Tour Schedule</h2>
+                    </div>
+
+                    @if ($scheduleItems->count() > 0)
+                        <div class="overflow-x-auto rounded-2xl border border-slate-200/80">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                                        <th class="py-3 px-4 w-44 whitespace-nowrap">Time</th>
+                                        <th class="py-3 px-4">Activity</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    @foreach ($scheduleItems as $row)
+                                        <tr class="hover:bg-slate-50/70">
+                                            <td class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap align-top">{{ $row['time'] }}</td>
+                                            <td class="py-3 px-4 text-slate-600 leading-relaxed">{{ $row['activity'] }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @endif
+
+                    @if (!empty($package->schedule_note))
+                        <p class="text-xs sm:text-sm text-slate-600 bg-amber-50/70 border border-amber-200/70 rounded-xl px-4 py-3">
+                            <strong class="text-slate-900">Note:</strong> {{ $package->schedule_note }}
+                        </p>
+                    @endif
+                </section>
+            @endif
 
             @if ($mapStops->count() > 0)
                 <section id="maps" class="scroll-mt-24 bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-5 sm:p-8 shadow-sm space-y-5">
