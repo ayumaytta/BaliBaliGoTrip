@@ -32,16 +32,16 @@
             </p>
 
             <div class="flex flex-wrap items-center justify-center gap-3 mt-7 text-xs font-semibold text-slate-100">
-                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-950/50 backdrop-blur-xs border border-white/20">
-                    <svg class="w-3.5 h-3.5 text-teal-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-950/50 backdrop-blur-xs border border-white/20 whitespace-nowrap">
+                    <svg class="w-3.5 h-3.5 text-teal-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
                     Easy Booking
                 </span>
-                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-950/50 backdrop-blur-xs border border-white/20">
-                    <svg class="w-3.5 h-3.5 text-teal-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-950/50 backdrop-blur-xs border border-white/20 whitespace-nowrap">
+                    <svg class="w-3.5 h-3.5 text-teal-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
                     Friendly Service
                 </span>
-                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-950/50 backdrop-blur-xs border border-white/20">
-                    <svg class="w-3.5 h-3.5 text-teal-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-950/50 backdrop-blur-xs border border-white/20 whitespace-nowrap">
+                    <svg class="w-3.5 h-3.5 text-teal-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
                     On-Time Service
                 </span>
             </div>
@@ -59,11 +59,11 @@
 
                         <div class="p-6 sm:p-7">
                             <div class="flex items-center justify-between gap-2 mb-6">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-teal-50 text-teal-700 border border-teal-200/70">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-teal-50 text-teal-700 border border-teal-200/70 whitespace-nowrap shrink-0">
+                                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
                                     Up to {{ $item->max_passengers }} Passengers
                                 </span>
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap">
                                     One-Way Private
                                 </span>
                             </div>
@@ -96,7 +96,7 @@
                         </div>
 
                         <div class="px-6 sm:px-7 py-5 bg-slate-50/70 flex items-center justify-between gap-4">
-                            <div>
+                            <div class="min-w-0">
                                 <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold block">Total Fixed Price</span>
                                 <span class="text-xl sm:text-2xl font-extrabold text-teal-600">
                                     IDR {{ number_format($item->price, 0, ',', '.') }}
@@ -109,9 +109,9 @@
                                     data-price="IDR {{ number_format($item->price, 0, ',', '.') }}"
                                     data-pax="{{ $item->max_passengers }}"
                                     onclick="openBookingModal(this)"
-                                    class="inline-flex items-center gap-1.5 px-5 py-3 rounded-xl bg-slate-900 group-hover:bg-teal-600 text-white font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer">
-                                Select & Book
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+                                    class="inline-flex items-center gap-1.5 px-5 py-3 rounded-xl bg-slate-900 group-hover:bg-teal-600 text-white font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer whitespace-nowrap shrink-0">
+                                <span>Select &amp; Book</span>
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
                             </button>
                         </div>
                     </div>
@@ -151,12 +151,12 @@
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <!-- PICKUP CARD -->
                         <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3">
-                            <div class="flex items-center justify-between">
+                            <div class="flex items-center justify-between gap-2">
                                 <label class="text-xs font-extrabold uppercase tracking-wider text-teal-700 flex items-center gap-1.5">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-teal-600 inline-block"></span>
-                                    Pickup Location & Pin *
+                                    <span class="w-2.5 h-2.5 rounded-full bg-teal-600 inline-block shrink-0"></span>
+                                    Pickup Location &amp; Pin *
                                 </label>
-                                <a id="pickupGmapLink" href="https://www.google.com/maps?q=-8.748169,115.167523" target="_blank" class="text-[11px] font-bold text-teal-600 hover:underline">
+                                <a id="pickupGmapLink" href="https://www.google.com/maps?q=-8.748169,115.167523" target="_blank" class="text-[11px] font-bold text-teal-600 hover:underline whitespace-nowrap shrink-0">
                                     Google Maps &nearr;
                                 </a>
                             </div>
@@ -169,7 +169,7 @@
                                        onkeydown="if(event.key==='Enter'){event.preventDefault(); searchTransferMap('pickup');}"
                                        class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
                                 <button type="button" onclick="searchTransferMap('pickup')"
-                                        class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
+                                        class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold whitespace-nowrap shrink-0">
                                     Find
                                 </button>
                             </div>
@@ -183,12 +183,12 @@
 
                         <!-- DROP-OFF CARD -->
                         <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3">
-                            <div class="flex items-center justify-between">
+                            <div class="flex items-center justify-between gap-2">
                                 <label class="text-xs font-extrabold uppercase tracking-wider text-amber-700 flex items-center gap-1.5">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
-                                    Drop-off Area / Hotel & Pin *
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block shrink-0"></span>
+                                    Drop-off Area / Hotel &amp; Pin *
                                 </label>
-                                <a id="dropoffGmapLink" href="https://www.google.com/maps?q=-8.506853,115.262478" target="_blank" class="text-[11px] font-bold text-amber-600 hover:underline">
+                                <a id="dropoffGmapLink" href="https://www.google.com/maps?q=-8.506853,115.262478" target="_blank" class="text-[11px] font-bold text-amber-600 hover:underline whitespace-nowrap shrink-0">
                                     Google Maps &nearr;
                                 </a>
                             </div>
@@ -201,7 +201,7 @@
                                        onkeydown="if(event.key==='Enter'){event.preventDefault(); searchTransferMap('dropoff');}"
                                        class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
                                 <button type="button" onclick="searchTransferMap('dropoff')"
-                                        class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
+                                        class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold whitespace-nowrap shrink-0">
                                     Find
                                 </button>
                             </div>
@@ -234,8 +234,11 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="px-7 py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-md transition">
-                        Request Quote via WhatsApp &rarr;
+                    <button type="submit" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-md transition whitespace-nowrap">
+                        <span>Request Quote via WhatsApp</span>
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+                        </svg>
                     </button>
                 </form>
             @else
@@ -243,8 +246,8 @@
                     <p class="text-sm font-bold text-slate-800">Please Login or Sign Up to Request a Custom Transfer</p>
                     <p class="text-xs text-slate-500">Create a free traveler account once so your contact details auto-fill on every booking.</p>
                     <div class="flex items-center justify-center gap-3 pt-1">
-                        <a href="{{ route('login') }}" class="px-5 py-2.5 rounded-xl text-xs font-bold border border-slate-300 text-slate-700 hover:bg-slate-100 transition">Login</a>
-                        <a href="{{ route('register') }}" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-teal-600 text-white hover:bg-teal-700 transition">Sign Up</a>
+                        <a href="{{ route('login') }}" class="px-5 py-2.5 rounded-xl text-xs font-bold border border-slate-300 text-slate-700 hover:bg-slate-100 transition whitespace-nowrap">Login</a>
+                        <a href="{{ route('register') }}" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-teal-600 text-white hover:bg-teal-700 transition whitespace-nowrap">Sign Up</a>
                     </div>
                 </div>
             @endauth
@@ -291,8 +294,8 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="w-full py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-md transition mt-2">
-                        Confirm & Continue to WhatsApp
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-md transition mt-2 whitespace-nowrap">
+                        Confirm &amp; Continue to WhatsApp
                     </button>
                 </form>
             @else
@@ -300,8 +303,8 @@
                     <p class="text-sm font-bold text-slate-800">Please Login or Sign Up to Book</p>
                     <p class="text-xs text-slate-500">Save your contact details once so future bookings only take seconds.</p>
                     <div class="flex items-center justify-center gap-3 pt-1">
-                        <a href="{{ route('login') }}" class="flex-1 py-2.5 rounded-xl text-xs font-bold border border-slate-300 text-slate-700 hover:bg-slate-100 transition">Login</a>
-                        <a href="{{ route('register') }}" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-teal-600 text-white hover:bg-teal-700 transition">Sign Up</a>
+                        <a href="{{ route('login') }}" class="flex-1 py-2.5 rounded-xl text-xs font-bold border border-slate-300 text-slate-700 hover:bg-slate-100 transition whitespace-nowrap">Login</a>
+                        <a href="{{ route('register') }}" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-teal-600 text-white hover:bg-teal-700 transition whitespace-nowrap">Sign Up</a>
                     </div>
                 </div>
             @endauth
@@ -338,16 +341,24 @@
             const modal = document.getElementById('bookingModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
         }
 
         function closeBookingModal() {
             const modal = document.getElementById('bookingModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
         }
 
         document.getElementById('bookingModal').addEventListener('click', function(e) {
             if (e.target === this) {
+                closeBookingModal();
+            }
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
                 closeBookingModal();
             }
         });

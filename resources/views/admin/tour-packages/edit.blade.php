@@ -6,8 +6,12 @@
 
 <div class="max-w-4xl">
     <div class="mb-6">
-        <a href="{{ route('tour-packages.index') }}" class="text-xs font-semibold text-slate-500 hover:text-teal-600 transition">
-            &larr; Kembali ke Daftar Paket
+        <a href="{{ route('tour-packages.index') }}"
+           class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-teal-600 transition whitespace-nowrap">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
+            </svg>
+            <span>Kembali ke Daftar Paket</span>
         </a>
         <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-2">Edit Paket Tour</h1>
     </div>
@@ -15,7 +19,11 @@
     @if($errors->any())
         <div class="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
             <p class="font-bold text-xs mb-1">Terjadi kesalahan saat memperbarui:</p>
-            <p class="text-xs">{!! implode('<br>• ', $errors->all()) !!}</p>
+            <ul class="list-disc list-inside space-y-1 text-xs">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
         </div>
     @endif
 
@@ -120,7 +128,7 @@
                         <p class="text-[11px] text-slate-500 mt-0.5">Ubah nama tempat, deskripsi singkat destinasi, foto masing-masing tempat, atau titik petanya.</p>
                     </div>
                     <button type="button" onclick="addStop()"
-                            class="px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 text-xs font-bold transition">
+                            class="px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 text-xs font-bold transition whitespace-nowrap shrink-0">
                         + Tambah Destinasi
                     </button>
                 </div>
@@ -218,15 +226,15 @@
             </div>
 
             <div class="flex items-center gap-2 pt-2">
-                <input type="checkbox" name="is_active" id="is_active" value="1" {{ ($tourPackage->is_active ?? true) ? 'checked' : '' }} class="w-4 h-4 text-teal-600 rounded border-slate-300">
+                <input type="checkbox" name="is_active" id="is_active" value="1" @checked(old('is_active', $tourPackage->is_active ?? true)) class="w-4 h-4 text-teal-600 rounded border-slate-300">
                 <label for="is_active" class="text-sm font-medium text-slate-700">Tampilkan paket ini di website</label>
             </div>
 
             <div class="pt-2 flex items-center gap-3">
-                <button type="submit" class="px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-sm transition">
+                <button type="submit" class="px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-sm transition whitespace-nowrap shrink-0">
                     Update Paket Tour
                 </button>
-                <a href="{{ route('tour-packages.index') }}" class="px-5 py-3 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold text-sm transition">
+                <a href="{{ route('tour-packages.index') }}" class="px-5 py-3 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold text-sm transition whitespace-nowrap shrink-0">
                     Batal
                 </a>
             </div>
@@ -236,6 +244,15 @@
 
 <script>
     const storageBaseUrl = "{{ asset('storage') }}/";
+
+    function escapeHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
 
     function previewMainImage(input) {
         const box = document.getElementById('mainPreviewBox');
@@ -264,25 +281,25 @@
     }
 
     let stopCounter = 0;
+    const stopMaps = {};
 
     function addStop(name = '', description = '', lat = -8.409518, lng = 115.188919, existingImage = '') {
         const idx = stopCounter++;
         const container = document.getElementById('stopsContainer');
 
-        const safeName = String(name).replace(/"/g, '&quot;');
-        const safeDesc = String(description || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const numLat = parseFloat(lat) || -8.409518;
-        const numLng = parseFloat(lng) || 115.188919;
-        const hasImg = existingImage && existingImage.length > 0;
-        const imgSrc = hasImg ? (existingImage.startsWith('http') ? existingImage : storageBaseUrl + existingImage) : '';
+        const numLat = Number.isFinite(parseFloat(lat)) ? parseFloat(lat) : -8.409518;
+        const numLng = Number.isFinite(parseFloat(lng)) ? parseFloat(lng) : 115.188919;
+        const cleanExisting = String(existingImage || '');
+        const hasImg = cleanExisting.length > 0;
+        const imgSrc = hasImg ? (cleanExisting.startsWith('http') ? cleanExisting : storageBaseUrl + cleanExisting) : '';
 
         const card = document.createElement('div');
         card.id = `stop-card-${idx}`;
         card.className = 'p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3';
         card.innerHTML = `
             <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-extrabold text-teal-700 uppercase tracking-wider"> Destinasi Wisata</span>
-                <button type="button" onclick="removeStop(${idx})" class="text-xs font-semibold text-red-600 hover:underline">
+                <span class="text-xs font-extrabold text-teal-700 uppercase tracking-wider">Destinasi Wisata</span>
+                <button type="button" onclick="removeStop(${idx})" class="text-xs font-semibold text-red-600 hover:underline whitespace-nowrap">
                     Hapus
                 </button>
             </div>
@@ -290,7 +307,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Tempat / Judul Foto *</label>
-                    <input type="text" name="stops[${idx}][name]" value="${safeName}" required
+                    <input type="text" name="stops[${idx}][name]" value="${escapeHtml(name)}" required
                            placeholder="Misal: Taman Ujung"
                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500">
                 </div>
@@ -307,13 +324,13 @@
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Deskripsi Destinasi (Tampil saat foto diklik)</label>
                 <textarea name="stops[${idx}][description]" rows="2"
                           placeholder="Tuliskan penjelasan singkat tentang keindahan atau aktivitas di tempat wisata ini..."
-                          class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">${safeDesc}</textarea>
+                          class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">${escapeHtml(description)}</textarea>
             </div>
 
-            <input type="hidden" name="stops[${idx}][existing_image]" value="${existingImage || ''}">
+            <input type="hidden" name="stops[${idx}][existing_image]" value="${escapeHtml(cleanExisting)}">
 
             <div id="stop-img-preview-box-${idx}" class="${hasImg ? '' : 'hidden'} rounded-xl overflow-hidden border border-slate-200 h-36 max-w-xs bg-slate-100">
-                <img id="stop-img-preview-${idx}" src="${imgSrc}" alt="Preview Spot" class="w-full h-full object-cover">
+                <img id="stop-img-preview-${idx}" src="${escapeHtml(imgSrc)}" alt="Preview Spot" class="w-full h-full object-cover">
             </div>
 
             <div class="flex gap-2">
@@ -321,16 +338,16 @@
                        onkeydown="if(event.key==='Enter'){event.preventDefault(); searchStopMap(${idx});}"
                        class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
                 <button type="button" onclick="searchStopMap(${idx})"
-                        class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
+                        class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold whitespace-nowrap shrink-0">
                     Cari Peta
                 </button>
             </div>
 
             <div id="map-${idx}" class="w-full h-44 rounded-xl border border-slate-300 z-10"></div>
 
-            <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
                 <span id="coord-text-${idx}">Koordinat: ${numLat.toFixed(6)}, ${numLng.toFixed(6)}</span>
-                <a id="gmap-link-${idx}" href="https://www.google.com/maps?q=${numLat},${numLng}" target="_blank" class="font-bold text-sky-600 hover:underline">
+                <a id="gmap-link-${idx}" href="https://www.google.com/maps?q=${numLat},${numLng}" target="_blank" class="font-bold text-sky-600 hover:underline whitespace-nowrap shrink-0">
                     Buka di Google Maps &nearr;
                 </a>
             </div>
@@ -365,7 +382,7 @@
             syncStopCoords(e.latlng.lat, e.latlng.lng);
         });
 
-        window[`mapObj_${idx}`] = { map, marker, syncStopCoords };
+        stopMaps[idx] = { map, marker, syncStopCoords };
     }
 
     function removeStop(idx) {
@@ -374,7 +391,11 @@
             alert('Minimal harus ada 1 destinasi dalam paket tour.');
             return;
         }
-        document.getElementById(`stop-card-${idx}`).remove();
+        if (stopMaps[idx]) {
+            stopMaps[idx].map.remove();
+            delete stopMaps[idx];
+        }
+        document.getElementById(`stop-card-${idx}`)?.remove();
     }
 
     function searchStopMap(idx) {
@@ -387,20 +408,32 @@
                 if (data && data.length > 0) {
                     const lat = parseFloat(data[0].lat);
                     const lon = parseFloat(data[0].lon);
-                    const obj = window[`mapObj_${idx}`];
-                    obj.map.setView([lat, lon], 14);
-                    obj.marker.setLatLng([lat, lon]);
-                    obj.syncStopCoords(lat, lon);
+                    const obj = stopMaps[idx];
+                    if (obj) {
+                        obj.map.setView([lat, lon], 14);
+                        obj.marker.setLatLng([lat, lon]);
+                        obj.syncStopCoords(lat, lon);
+                    }
                 } else {
                     alert('Lokasi tidak ditemukan. Silakan klik langsung titiknya pada peta.');
                 }
+            })
+            .catch(() => {
+                alert('Gagal memuat pencarian peta. Silakan klik langsung titiknya pada peta.');
             });
     }
 
-    const savedStops = @json($existingStops);
+    const savedStops = @json(old('stops', $existingStops));
     document.addEventListener('DOMContentLoaded', function() {
-        savedStops.forEach(stop => {
-            addStop(stop.name || '', stop.description || '', stop.lat || -8.409518, stop.lng || 115.188919, stop.image || '');
+        const list = Array.isArray(savedStops) && savedStops.length > 0 ? savedStops : [{}];
+        list.forEach(stop => {
+            addStop(
+                stop.name || '',
+                stop.description || '',
+                stop.lat || -8.409518,
+                stop.lng || 115.188919,
+                stop.existing_image || stop.image || ''
+            );
         });
     });
 </script>

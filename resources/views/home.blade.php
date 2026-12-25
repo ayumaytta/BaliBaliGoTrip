@@ -47,12 +47,12 @@
                     </p>
                     <div class="flex flex-wrap items-center gap-3.5 mt-8">
                         <a href="{{ route('packages.index') }}"
-                        class="px-6 py-3.5 rounded-full text-xs sm:text-sm font-bold bg-teal-600 hover:bg-teal-500 text-white shadow-lg shadow-teal-950/30 transition">
+                        class="px-6 py-3.5 rounded-full text-xs sm:text-sm font-bold bg-teal-600 hover:bg-teal-500 text-white shadow-lg shadow-teal-950/30 transition whitespace-nowrap shrink-0">
                             Explore Tour Packages
                         </a>
 
                         <a href="{{ route('airport.transfer') }}"
-                        class="px-6 py-3.5 rounded-full text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-md transition">
+                        class="px-6 py-3.5 rounded-full text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-md transition whitespace-nowrap shrink-0">
                             Airport Transfer
                         </a>
                     </div>
@@ -69,8 +69,12 @@
                     <span class="text-xs font-bold uppercase tracking-widest text-teal-600">Best Offers</span>
                     <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">Featured Tour Packages</h2>
                 </div>
-                <a href="{{ route('packages.index') }}" class="text-sm font-bold text-teal-600 hover:text-teal-700 inline-flex items-center gap-1">
-                    View All Packages &rarr;
+                <a href="{{ route('packages.index') }}"
+                   class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-200 hover:bg-teal-600 hover:text-white hover:border-teal-600 transition whitespace-nowrap shrink-0 self-start md:self-auto">
+                    <span>View All Packages</span>
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+                    </svg>
                 </a>
             </div>
 
@@ -110,7 +114,7 @@
                                         <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Starting from</span>
                                         <span class="text-lg font-extrabold text-teal-600">IDR {{ number_format($package->price, 0, ',', '.') }}</span>
                                     </div>
-                                    <a href="{{ route('packages.detail', $package->slug) }}" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-teal-600 transition">
+                                    <a href="{{ route('packages.detail', $package->slug) }}" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-teal-600 transition whitespace-nowrap shrink-0">
                                         Details & Book
                                     </a>
                                 </div>
@@ -134,8 +138,12 @@
                     <span class="text-xs font-bold uppercase tracking-widest text-teal-600">Private One-Way Transfer (Flat Rate per Car)</span>
                     <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">Bali Airport Transfer</h2>
                 </div>
-                <a href="{{ route('airport.transfer') }}" class="text-sm font-bold text-teal-600 hover:text-teal-700 inline-flex items-center gap-1">
-                    View All Routes & Custom Request &rarr;
+                <a href="{{ route('airport.transfer') }}"
+                   class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-200 hover:bg-teal-600 hover:text-white hover:border-teal-600 transition whitespace-nowrap shrink-0 self-start md:self-auto">
+                    <span>View All Routes</span>
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+                    </svg>
                 </a>
             </div>
 
@@ -195,7 +203,7 @@
                                         data-price="IDR {{ number_format($transfer->price, 0, ',', '.') }}"
                                         data-pax="{{ $transfer->max_passengers }}"
                                         onclick="openHomeTransferModal(this)"
-                                        class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 group-hover:bg-teal-600 text-white transition cursor-pointer">
+                                        class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 group-hover:bg-teal-600 text-white transition cursor-pointer whitespace-nowrap shrink-0">
                                     Select & Book
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
                                 </button>
@@ -218,8 +226,12 @@
                 <span class="text-xs font-bold uppercase tracking-widest text-teal-600">Happy Memories</span>
                 <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">Traveler Gallery</h2>
             </div>
-            <a href="{{ route('galleries.public') }}" class="text-sm font-bold text-teal-600 hover:text-teal-700 inline-flex items-center gap-1 self-start md:self-auto">
-                View All Gallery &rarr;
+            <a href="{{ route('galleries.public') }}"
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-200 hover:bg-teal-600 hover:text-white hover:border-teal-600 transition whitespace-nowrap shrink-0 self-start md:self-auto">
+                <span>View All Gallery</span>
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+                </svg>
             </a>
         </div>
 
@@ -271,8 +283,12 @@
                     <span class="text-xs font-bold uppercase tracking-widest text-teal-400">Traveler Reviews</span>
                     <h2 class="text-3xl sm:text-4xl font-extrabold mt-1">What Our Guests Say</h2>
                 </div>
-                <a href="{{ route('reviews.public') }}" class="text-sm font-bold text-teal-300 hover:text-white inline-flex items-center gap-1">
-                    View All Reviews &rarr;
+                <a href="{{ route('reviews.public') }}"
+                   class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold text-teal-200 bg-white/10 border border-white/20 hover:bg-teal-500 hover:text-slate-950 hover:border-teal-500 transition whitespace-nowrap shrink-0 self-start md:self-auto">
+                    <span>View All Reviews</span>
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+                    </svg>
                 </a>
             </div>
 

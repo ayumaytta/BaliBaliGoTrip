@@ -56,17 +56,21 @@
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <!-- BREADCRUMB & TITLE -->
         <div class="mb-6">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-                <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500">
-                    <a href="{{ route('home') }}" class="hover:text-teal-600">Home</a>
-                    <span>/</span>
-                    <a href="{{ route('packages.index') }}" class="hover:text-teal-600">Tour Packages</a>
-                    <span>/</span>
-                    <span class="text-slate-800">{{ $package->title }}</span>
-                </div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-semibold text-slate-500 min-w-0">
+                    <a href="{{ route('home') }}" class="hover:text-teal-600 whitespace-nowrap shrink-0">Home</a>
+                    <span class="shrink-0">/</span>
+                    <a href="{{ route('packages.index') }}" class="hover:text-teal-600 whitespace-nowrap shrink-0">Tour Packages</a>
+                    <span class="shrink-0">/</span>
+                    <span class="text-slate-800 truncate min-w-0">{{ $package->title }}</span>
+                </nav>
 
-                <a href="{{ route('packages.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-700 border border-slate-300 bg-white hover:bg-slate-100 transition">
-                    &larr; All Packages
+                <a href="{{ route('packages.index') }}"
+                   class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold text-slate-700 bg-white border border-slate-300 shadow-xs hover:bg-slate-50 hover:text-teal-600 hover:border-teal-300 transition whitespace-nowrap shrink-0 self-start sm:self-auto">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
+                    </svg>
+                    <span>All Packages</span>
                 </a>
             </div>
 
@@ -77,19 +81,19 @@
             <div class="flex flex-wrap items-center gap-3 text-sm text-slate-600">
                 @if($destText)
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-700 font-semibold text-xs border border-teal-200">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
                         {{ $destText }}
                     </span>
                 @endif
                 @if($package->duration)
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold text-xs">
-                        <svg class="w-3.5 h-3.5 text-teal-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold text-xs whitespace-nowrap shrink-0">
+                        <svg class="w-3.5 h-3.5 text-teal-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         {{ $package->duration }}
                     </span>
                 @endif
                 @if($package->category)
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold text-xs">
-                        <svg class="w-3.5 h-3.5 text-teal-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/></svg>
+                        <svg class="w-3.5 h-3.5 text-teal-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/></svg>
                         {{ $package->category }}
                     </span>
                 @endif
@@ -110,7 +114,7 @@
                         class="group relative w-full rounded-2xl overflow-hidden bg-slate-200 shadow-sm aspect-[16/9] block text-left focus:outline-none cursor-zoom-in">
                     <img src="{{ $mainImage }}" alt="{{ $package->title }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                     <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition flex items-end justify-end p-5">
-                        <span class="text-xs font-bold text-white bg-slate-900/75 px-3.5 py-1.5 rounded-full backdrop-blur-xs">
+                        <span class="text-xs font-bold text-white bg-slate-900/75 px-3.5 py-1.5 rounded-full backdrop-blur-xs whitespace-nowrap">
                             Click to view full photo
                         </span>
                     </div>
@@ -120,7 +124,7 @@
                 @if(count($stopsList) > 0)
                     <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm space-y-5">
                         <h2 class="text-lg sm:text-xl font-bold text-slate-900 inline-flex items-center gap-2">
-                            <span class="w-7 h-7 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center">
+                            <span class="w-7 h-7 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
                             </span>
                             Destinations Covered
@@ -129,16 +133,16 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             @foreach($stopsList as $index => $stop)
                                 <div class="p-3.5 rounded-xl bg-teal-50/60 border border-teal-100 flex items-center justify-between gap-3">
-                                    <div class="flex items-center gap-2.5">
+                                    <div class="flex items-center gap-2.5 min-w-0">
                                         <span class="w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
                                             {{ $index + 1 }}
                                         </span>
-                                        <span class="text-sm font-bold text-slate-800">{{ $stop['name'] }}</span>
+                                        <span class="text-sm font-bold text-slate-800 truncate">{{ $stop['name'] }}</span>
                                     </div>
                                     <a href="https://www.google.com/maps?q={{ $stop['lat'] }},{{ $stop['lng'] }}" target="_blank"
-                                       class="inline-flex items-center gap-1 text-[11px] font-bold text-teal-700 hover:underline shrink-0">
+                                       class="inline-flex items-center gap-1 text-[11px] font-bold text-teal-700 hover:underline whitespace-nowrap shrink-0">
                                         Google Maps
-                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"/></svg>
+                                        <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"/></svg>
                                     </a>
                                 </div>
                             @endforeach
@@ -183,9 +187,9 @@
                 <!-- Destination Photo Gallery -->
                 @if(count($galleryItems) > 0 || ($package->images && $package->images->count() > 0))
                     <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
-                        <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center justify-between gap-3 mb-4">
                             <h2 class="text-lg sm:text-xl font-bold text-slate-900">Destination Gallery</h2>
-                            <span class="text-xs text-slate-400">Click photo to view details</span>
+                            <span class="text-xs text-slate-400 whitespace-nowrap shrink-0">Click photo to view details</span>
                         </div>
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
                             @foreach($galleryItems as $item)
@@ -258,13 +262,13 @@
                         @if(!empty($package->included))
                             <div class="bg-emerald-50/70 rounded-2xl p-6 border border-emerald-200/80">
                                 <h2 class="text-sm font-extrabold uppercase tracking-wider text-emerald-800 mb-4 flex items-center gap-2">
-                                    <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center">✓</span>
+                                    <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center shrink-0">✓</span>
                                     Included
                                 </h2>
                                 <ul class="space-y-2.5 text-sm text-slate-700">
                                     @foreach(array_filter(array_map('trim', explode("\n", $package->included))) as $item)
                                         <li class="flex items-start gap-2.5">
-                                            <span class="text-emerald-600 font-bold mt-0.5">✓</span>
+                                            <span class="text-emerald-600 font-bold mt-0.5 shrink-0">✓</span>
                                             <span>{{ $item }}</span>
                                         </li>
                                     @endforeach
@@ -275,13 +279,13 @@
                         @if(!empty($package->excluded))
                             <div class="bg-rose-50/70 rounded-2xl p-6 border border-rose-200/80">
                                 <h2 class="text-sm font-extrabold uppercase tracking-wider text-rose-800 mb-4 flex items-center gap-2">
-                                    <span class="w-6 h-6 rounded-full bg-rose-500 text-white text-xs flex items-center justify-center">✕</span>
+                                    <span class="w-6 h-6 rounded-full bg-rose-500 text-white text-xs flex items-center justify-center shrink-0">✕</span>
                                     Excluded
                                 </h2>
                                 <ul class="space-y-2.5 text-sm text-slate-700">
                                     @foreach(array_filter(array_map('trim', explode("\n", $package->excluded))) as $item)
                                         <li class="flex items-start gap-2.5">
-                                            <span class="text-rose-500 font-bold mt-0.5">✕</span>
+                                            <span class="text-rose-500 font-bold mt-0.5 shrink-0">✕</span>
                                             <span>{{ $item }}</span>
                                         </li>
                                     @endforeach
@@ -298,7 +302,7 @@
                         <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-700">
                             @foreach(array_filter(array_map('trim', explode("\n", $package->what_to_bring))) as $item)
                                 <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                                    <span class="text-teal-600 font-bold">•</span>
+                                    <span class="text-teal-600 font-bold shrink-0">•</span>
                                     <span>{{ $item }}</span>
                                 </li>
                             @endforeach
@@ -408,7 +412,7 @@
                 </div>
 
                 <a href="{{ route('booking.create', $package->slug) }}" 
-                   class="w-full block text-center py-4 px-6 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm tracking-wide uppercase shadow-md shadow-teal-600/20 transition">
+                   class="w-full block text-center py-4 px-6 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm tracking-wide uppercase shadow-md shadow-teal-600/20 transition whitespace-nowrap">
                     Book Now
                 </a>
 
@@ -450,16 +454,24 @@
             const modal = document.getElementById('photoLightbox');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
         }
 
         function closePhotoModal() {
             const modal = document.getElementById('photoLightbox');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
         }
 
         document.getElementById('photoLightbox').addEventListener('click', function(e) {
             if (e.target === this) {
+                closePhotoModal();
+            }
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
                 closePhotoModal();
             }
         });
